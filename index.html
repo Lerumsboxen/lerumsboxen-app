@@ -1480,6 +1480,7 @@
     <button id="headerHomeBtn" class="header-icon-btn" onclick="showPage('dashboard', true)" title="Home">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:1rem;height:1rem;"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
     </button>
+    <button class="header-icon-btn" id="headerLeadsBtn" onclick="location.href='crm/'" title="Leads (CRM) – endast admin" style="display:none;width:auto;padding:0 0.45rem;font-family:'Barlow Condensed';font-weight:700;font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;">Leads</button>
     <button class="header-icon-btn" id="headerSyncBtn" onclick="showPage('sync')" title="Sync settings">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:1rem;height:1rem;"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
     </button>
@@ -10210,6 +10211,9 @@ function applyAdminVisibility() {
   // Sync settings button — admin only
   const syncBtn = document.getElementById('headerSyncBtn');
   if (syncBtn) syncBtn.style.display = isAdmin() ? '' : 'none';
+  // Leads/CRM-knapp — admin only (CRM:et kontrollerar själv admin-behörigheten vid inloggning)
+  const leadsBtn = document.getElementById('headerLeadsBtn');
+  if (leadsBtn) leadsBtn.style.display = isAdmin() ? '' : 'none';
   // Program sync button — always visible
   const progSyncBtn = document.getElementById('headerProgramSyncBtn');
   if (progSyncBtn) progSyncBtn.style.display = '';

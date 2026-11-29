@@ -26,8 +26,14 @@ var KONFIG = {
   MIN_FILL_SECONDS: 5,                     // spamskydd: formulär ifyllt snabbare än så = bot
 
   // --- CRM-appen ---
-  CRM_APP_URL:     'https://script.google.com/macros/s/AKfycbwVBgvS1Q3lS8Pq6NjkLIc1mgy3xiT3-D5hGzzdYTUv30AXCXOdtu7_ikW-Xh5hJ6M/exec', // CRM-appens driftsättning (används i mejlen)
-  CRM_USERS:       '',                     // kommaseparerade Google-konton som får öppna appen ('' = alla som har tillgång till arket)
+  CRM_APP_URL:     'https://app.lerumsboxen.com/crm/', // CRM-appens adress (används i mejlen)
+  // Vem får logga in i CRM-appen? Admins i medlemsregistret (kolumn "admin" = admin och kopplat Google-konto i "email"),
+  // plus de Google-konton som står här (kommaseparerat), t.ex. som reserv om registret inte går att läsa.
+  MEMBERS_SPREADSHEET_ID: '',            // ID för medlemsappens kalkylark (delen mellan /d/ och /edit i adressen)
+  MEMBERS_SHEET:   'Members',
+  CRM_USERS:       '',
+  // OAuth-klient för "Logga in med Google" (samma som medlemsappen). Måste ha https://app.lerumsboxen.com som godkänt ursprung.
+  GOOGLE_CLIENT_ID: '731937673278-t86r292b49833pq4l5npptfo9bcfaipk.apps.googleusercontent.com',
   NO_ANSWER_DAYS:  3,                      // mejla SMS-förslag när leadet inte svarat på X dagar
   SMS_TEMPLATE:    'Hej {förnamn}! Det är {gym}. Vi har försökt ringa dig angående din förfrågan om en kostnadsfri konsultation. ' +
                    'Svara gärna här när det passar att vi ringer, eller ring oss tillbaka. Ha en fin dag!'
@@ -84,26 +90,17 @@ function col_(name) { return COLS.indexOf(name) + 1; }
 
 // ===================== WEBBAPP =====================
 
-/**
- * GET visar CRM-appen för inloggade användare med tillgång.
- * Den publika formulär-driftsättningen (Kör som: Jag, Alla) visar aldrig appen för andra än ägaren,
- * eftersom anonyma besökare saknar e-postadress i Session.getActiveUser().
- */
+/** CRM-appen ligger på app.lerumsboxen.com/crm/ – GET här är bara en hälsokontroll. */
 function doGet() {
-  try {
-    requireUser_();
-  } catch (err) {
-    return json_({ ok: true, service: 'leads' });
-  }
-  return HtmlService.createHtmlOutputFromFile('App')
-    .setTitle(KONFIG.GYM_NAME + ' Leads')
-    .addMetaTag('viewport', 'width=device-width, initial-scale=1, maximum-scale=1')
-    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.DEFAULT);
+  return json_({ ok: true, service: 'leads', app: KONFIG.CRM_APP_URL });
 }
 
 function doPost(e) {
   try {
     var d = parseBody_(e);
+
+    // --- Anrop från CRM-appen (kräver Google-inloggning + konto i CRM_USERS) ---
+    if (d.action === 'api') return handleApi_(d);
 
     // --- Spamskydd ---
     if (d.website) return json_({ ok: true });                         // honeypot ifylld → låtsas ok
@@ -361,15 +358,119 @@ function esc_(s) {
   });
 }
 
-// ===================== API FÖR CRM-APPEN (google.script.run) =====================
+// ===================== INLOGGNING OCH API FÖR CRM-APPEN =====================
 
+var CURRENT_USER_ = null; // sätts av handleApi_ efter verifierad Google-inloggning
+
+/** Funktioner som CRM-appen får anropa. Inget annat i scriptet går att nå via API:t. */
+var API_FUNCTIONS_ = {
+  getBoard:              function (a) { return getBoard(); },
+  updateLead:            function (a) { return updateLead(a[0], a[1]); },
+  logCall:               function (a) { return logCall(a[0], a[1]); },
+  markSmsSent:           function (a) { return markSmsSent(a[0], a[1]); },
+  addLeadFromApp:        function (a) { return addLeadFromApp(a[0]); },
+  getAutoReplySettings:  function (a) { return getAutoReplySettings(); },
+  saveAutoReplySettings: function (a) { return saveAutoReplySettings(a[0]); },
+  sendAutoReplyTest:     function (a) { return sendAutoReplyTest(a[0]); }
+};
+
+function AuthError_(msg) { var e = new Error(msg); e.auth = true; return e; }
+
+function allowedUsers_() {
+  return KONFIG.CRM_USERS.split(',').map(function (s) { return s.trim().toLowerCase(); }).filter(String);
+}
+
+function handleApi_(d) {
+  try {
+    CURRENT_USER_ = verifyIdToken_(d.idToken);
+    var fn = API_FUNCTIONS_.hasOwnProperty(d.fn) ? API_FUNCTIONS_[d.fn] : null;
+    if (!fn) return json_({ ok: false, error: 'Okänd funktion' });
+    return json_({ ok: true, result: fn(Array.isArray(d.args) ? d.args : []) });
+  } catch (err) {
+    if (!err.auth) console.error(err);
+    return json_({ ok: false, auth: !!err.auth, error: err.message || 'Serverfel' });
+  } finally {
+    CURRENT_USER_ = null;
+  }
+}
+
+/**
+ * Verifierar Googles ID-token (från "Logga in med Google") och returnerar e-postadressen.
+ * Kräver: giltig token enligt Google, rätt OAuth-klient, verifierad e-post, ej utgången,
+ * och att adressen står i CRM_USERS.
+ */
+function verifyIdToken_(token) {
+  if (!token || typeof token !== 'string' || token.length > 4096) throw AuthError_('Inte inloggad');
+  var cache = CacheService.getScriptCache();
+  var key = 'tok_' + Utilities.base64EncodeWebSafe(
+    Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, token));
+  var email = cache.get(key);
+
+  if (!email) {
+    var res = UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(token),
+      { muteHttpExceptions: true });
+    if (res.getResponseCode() !== 200) throw AuthError_('Inloggningen har gått ut – logga in igen');
+    var info = JSON.parse(res.getContentText());
+    var exp = Number(info.exp) * 1000;
+    if (info.aud !== KONFIG.GOOGLE_CLIENT_ID) throw AuthError_('Fel inloggningsklient');
+    if (info.iss !== 'accounts.google.com' && info.iss !== 'https://accounts.google.com') throw AuthError_('Ogiltig inloggning');
+    if (String(info.email_verified) !== 'true') throw AuthError_('E-postadressen är inte verifierad hos Google');
+    if (!(exp > Date.now())) throw AuthError_('Inloggningen har gått ut – logga in igen');
+    email = String(info.email || '').toLowerCase();
+    var ttl = Math.min(300, Math.floor((exp - Date.now()) / 1000));
+    if (ttl > 5) cache.put(key, email, ttl);
+  }
+
+  if (!isCrmAllowed_(email)) throw AuthError_('Kontot ' + email + ' har inte admin-behörighet till CRM:et');
+  return email;
+}
+
+/** Sant om e-postadressen står i CRM_USERS eller tillhör en admin i medlemsregistret. */
+function isCrmAllowed_(email) {
+  if (allowedUsers_().indexOf(email) >= 0) return true;
+  return memberAdmins_().indexOf(email) >= 0;
+}
+
+/** E-postadresser till admins i medlemsregistret. Cachas i 5 minuter. */
+function memberAdmins_() {
+  if (!KONFIG.MEMBERS_SPREADSHEET_ID) return [];
+  var cache = CacheService.getScriptCache();
+  var hit = cache.get('member_admins');
+  if (hit !== null) return JSON.parse(hit);
+  var admins = [];
+  try {
+    var sh = SpreadsheetApp.openById(KONFIG.MEMBERS_SPREADSHEET_ID).getSheetByName(KONFIG.MEMBERS_SHEET);
+    var vals = sh ? sh.getDataRange().getValues() : [];
+    if (vals.length > 1) {
+      var head = vals[0].map(function (h) { return String(h).toLowerCase().trim(); });
+      var cAdmin = head.indexOf('admin'), cEmail = head.indexOf('email');
+      if (cAdmin >= 0 && cEmail >= 0) {
+        for (var i = 1; i < vals.length; i++) {
+          var isAdm = String(vals[i][cAdmin]).toLowerCase().trim() === 'admin';
+          var em = String(vals[i][cEmail] || '').toLowerCase().trim();
+          if (isAdm && em) admins.push(em);
+        }
+      }
+    }
+  } catch (err) {
+    console.error('memberAdmins', err);
+    return []; // cacha inte fel – försök igen nästa anrop
+  }
+  cache.put('member_admins', JSON.stringify(admins), 300);
+  return admins;
+}
+
+/** Kör i editorn för att se vilka som får logga in just nu. */
+function visaCrmBehoriga() {
+  CacheService.getScriptCache().remove('member_admins');
+  console.log('CRM_USERS: ' + (allowedUsers_().join(', ') || '(tom)'));
+  console.log('Admins i medlemsregistret: ' + (memberAdmins_().join(', ') || '(inga / registret ej kopplat)'));
+}
+
+/** Inloggad användare. Allt i CRM:et går via handleApi_, så utan verifierad inloggning nekas anropet. */
 function requireUser_() {
-  var active = Session.getActiveUser().getEmail();
-  var effective = Session.getEffectiveUser().getEmail();
-  if (!active || active !== effective) throw new Error('Ingen behörighet');
-  var allowed = KONFIG.CRM_USERS.split(',').map(function (s) { return s.trim().toLowerCase(); }).filter(String);
-  if (allowed.length && allowed.indexOf(active.toLowerCase()) < 0) throw new Error('Ingen behörighet');
-  return active;
+  if (CURRENT_USER_) return CURRENT_USER_;
+  throw AuthError_('Inte inloggad');
 }
 
 function iso_(v) { return v instanceof Date ? v.toISOString() : ''; }

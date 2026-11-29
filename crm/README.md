@@ -23,7 +23,7 @@ Google-sökning → konsultation.html → Apps Script (webbapp) → Google Sheet
 
 ## CRM-appen (tavla för mobil och dator)
 
-`App.html` är en app ovanpå arket. Den visar leads som kort i kolumner per status. Allt sparas fortfarande i arket.
+CRM-appen ligger på **https://app.lerumsboxen.com/crm/** (filen `crm/index.html`). Den visar leads som kort i kolumner per status. Allt sparas i arket *Lerumsboxen Leads*.
 
 - **Flytta ett lead:** dra kortet till en annan kolumn. På mobilen håller du fingret på kortet en kort stund och drar det till en flik högst upp. Du kan också trycka på en status i kortet.
 - **Öppna kortet:** tryck på ett namn. Där finns kontaktuppgifter och meddelande, knappar för Ring, Inget svar, Svarade och Mejla, samt fälten Ansvarig, Nästa uppföljning och Anteckningar. Fälten sparas automatiskt.
@@ -31,23 +31,33 @@ Google-sökning → konsultation.html → Apps Script (webbapp) → Google Sheet
 - **Bekräftelsemejlet** till nya leads ändrar du i appen under **✉ Utskick**. Där kan du slå av och på mejlet, ändra ämne och text, se en förhandsvisning och skicka ett test till dig själv. Platshållarna `{förnamn}`, `{namn}`, `{intresse}` och `{gym}` ersätts automatiskt. Texten sparas i scriptets *Script Properties*, så du behöver inte driftsätta om när du ändrar den. *Återställ standardtext* hämtar texten i `AUTOREPLY_DEFAULT`.
 - **SMS-texten** ändrar du i `SMS_TEMPLATE` i KONFIG. Där ersätts `{förnamn}` och `{gym}` automatiskt.
 
+### Vem kommer in?
+
+Endast **admins** kommer in. Man loggar in med Google, och scriptet kontrollerar varje anrop på servern:
+
+1. Google-inloggningen verifieras hos Google (rätt app, verifierad e-post, inte utgången).
+2. E-postadressen måste tillhöra en medlem som har **admin** i kolumnen *admin* i medlemsregistret (fliken *Members* i medlemsappens kalkylark) och som har kopplat sitt Google-konto (kolumnen *email*). Adresser i `CRM_USERS` släpps också in, som reserv.
+
+Alla andra möts av "har inte admin-behörighet", även om de känner till adressen. I medlemsappen syns knappen **Leads** bara för admins, men det är kontrollen på servern som skyddar leads.
+
+- **Ge någon tillgång:** sätt *admin* i medlemsregistret. Medlemmen behöver ha loggat in i medlemsappen med Google en gång, så att e-postadressen finns i registret. Ändringen gäller inom 5 minuter.
+- **Ta bort tillgång:** ta bort *admin* i registret (och adressen ur `CRM_USERS` om den står där).
+- **Kontrollera:** kör funktionen `visaCrmBehoriga` i Apps Script-editorn. Loggen visar vilka som får logga in just nu.
+
+Personalen behöver inte ha tillgång till arket och får ingen varning om overifierad app.
+
 ### Installera appen
 
-1. **Uppdatera scriptet.** Ersätt koden i Apps Script med den nya `Leads_AppsScript.gs`. Behåll dina egna värden i KONFIG.
-2. **Lägg till appfilen.** Klicka på *+* → *HTML*, döp filen till exakt `App` och klistra in hela `App.html`.
-3. **Kör `setup` igen.** Det lägger till kolumnerna *Samtalsförsök*, *Ej nådd sedan* och *SMS skickat*. Befintliga leads påverkas inte.
-4. **Uppdatera formulärets driftsättning.** Välj *Driftsätt → Hantera driftsättningar → Redigera (pennan) → Version: Ny version*. Formulärets URL ändras inte.
-5. **Skapa en separat driftsättning för appen.** Välj *Driftsätt → Ny driftsättning → Webbapp* och ställ in:
-   - *Kör som:* **Användaren som öppnar webbappen**
-   - *Åtkomst:* **Alla med ett Google-konto**
+1. **Uppdatera scriptet.** Ersätt koden i Apps Script med den nya `Leads_AppsScript.gs`. Behåll dina egna värden i KONFIG. Filen `App` i Apps Script behövs inte längre och kan tas bort.
+2. **Koppla medlemsregistret.** Öppna medlemsappens kalkylark och kopiera ID:t ur adressen (delen mellan `/d/` och `/edit`). Klistra in det i `MEMBERS_SPREADSHEET_ID` i KONFIG.
+3. **Lägg gärna in dig själv i `CRM_USERS`** som reserv, till exempel `CRM_USERS: 'din.adress@gmail.com'`.
+4. **Kör `visaCrmBehoriga` en gång** och godkänn behörigheterna. Scriptet behöver nu läsa medlemsarket och kontakta Google för att verifiera inloggningar. Kontrollera i loggen att rätt admins listas.
+5. **Kör `setup` igen** om du inte har gjort det sedan kolumnerna *Samtalsförsök*, *Ej nådd sedan*, *SMS skickat* och *Erfarenhet FF* lades till.
+6. **Uppdatera formulärets driftsättning.** Välj *Driftsätt → Hantera driftsättningar → Redigera (pennan) → Version: Ny version*. Appen anropar samma driftsättning som formuläret (*Kör som: Jag*, *Åtkomst: Alla*), så URL:en ändras inte. Den separata driftsättningen för appen ("Användaren som öppnar webbappen") behövs inte längre och kan arkiveras.
+7. **Kontrollera Google-inloggningen.** Appen använder samma OAuth-klient som medlemsappen. I Google Cloud Console → *API:er och tjänster → Inloggningsuppgifter* ska klienten ha `https://app.lerumsboxen.com` under *Godkända JavaScript-ursprung*. Medlemsappen loggar redan in där, så det står troligen redan med.
+8. **Installera appen.** Öppna **https://app.lerumsboxen.com/crm/** (eller tryck på **Leads** i medlemsappen). I mobilen: Safari → dela-knappen → *Lägg till på hemskärmen*, eller Chrome → menyn → *Installera app*. På datorn: installationsikonen i adressfältet i Chrome eller Edge. Den gamla adressen `/leads/` skickar vidare hit.
 
-   Kopiera URL:en till `CRM_APP_URL` i KONFIG, spara, och uppdatera båda driftsättningarna en gång till enligt steg 4.
-6. **Ge personalen tillgång.** Dela arket (redigera) med den personal som ska använda appen. Fyll gärna i deras Google-konton i `CRM_USERS`. Den som saknar tillgång till arket kan inte öppna några leads.
-7. **Lägg appen på hemskärmen.** Öppna **https://app.lerumsboxen.com/crm/** och installera appen. I mobilen följer du instruktionen på sidan (Safari: dela-knappen → *Lägg till på hemskärmen*; Chrome: menyn → *Installera app*). På datorn klickar du på installationsikonen i adressfältet i Chrome eller Edge, så öppnas appen i ett eget fönster. Ikonen öppnar CRM-appen direkt. Sidan ligger i `crm/index.html`; byter appen adress ändrar du `CRM_APP_URL` där. Den gamla adressen `/leads/` skickar vidare hit.
-
-Varför två driftsättningar? Formuläret måste vara öppet för alla. Appen ska bara visas för er. Appen körs som den som är inloggad, så det är arkets delning som styr vem som ser leads. Även om någon öppnar formulärets URL visar den aldrig appen för andra än dig.
-
-`App.html` kan också öppnas direkt i en webbläsare. Då körs den i testläge med påhittade leads och sparar ingenting.
+`crm/index.html` körs i testläge med påhittade leads när den öppnas lokalt (localhost) eller med `?mock` i adressen. Då sparas ingenting.
 
 ## Så få Google-sökare till formuläret
 
