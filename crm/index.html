@@ -76,6 +76,7 @@
   .badge.red { background: #fde2e4; color: var(--red-dark); }
   .badge.amber { background: #fef3c7; color: var(--warn); }
   .badge.green { background: #dcfce7; color: var(--ok); }
+  .badge.blue { background: #e0ecff; color: #1d4ed8; }
   .ghost { position: fixed; z-index: 1000; pointer-events: none; transform: rotate(2deg); box-shadow: 0 12px 28px rgba(0,0,0,.25); opacity: .95; }
 
   /* ---------- Modal ---------- */
@@ -323,6 +324,21 @@ function sortLeads(a, b) {
 /* =========================================================
    Rendering
    ========================================================= */
+/* Källa: "meta / paid / <kampanj> / <annons>" (UTM från formuläret) → läsbar text */
+function srcInfo(k) {
+  const raw = String(k || '').trim();
+  if (!raw) return null;
+  const p = raw.split(' / ').map(s => s.trim());
+  if (p.length >= 2 && /^(meta|facebook|fb|instagram|ig)$/i.test(p[0])) {
+    let ad = p.length >= 3 ? p[p.length - 1] : '';
+    const camp = p.length >= 4 ? p[2] : '';
+    if (/^\d+$/.test(ad)) ad = 'annons-id ' + ad;
+    return { meta: true, short: ad || 'Meta-annons',
+             full: 'Meta-annons' + (ad ? ': ' + ad : '') + (camp ? ' (' + camp + ')' : '') };
+  }
+  return { meta: false, short: raw, full: raw };
+}
+
 function cardHtml(l) {
   const b = [];
   if (needsSms(l)) b.push(`<span class="badge red">Skicka SMS</span>`);
@@ -333,6 +349,8 @@ function cardHtml(l) {
   if (l.smsSkickat) b.push(`<span class="badge green">SMS skickat</span>`);
   if (l.erfarenhet === 'Ja') b.push(`<span class="badge green">Erfaren</span>`);
   if (l.ansvarig) b.push(`<span class="badge">${esc(l.ansvarig)}</span>`);
+  const src = srcInfo(l.kalla);
+  if (src) b.push(`<span class="badge${src.meta ? ' blue' : ''}" title="${esc(l.kalla)}">${src.meta ? 'Meta · ' : ''}${esc(src.short)}</span>`);
   return `<div class="card${isOverdue(l) || needsSms(l) ? ' overdue' : ''}" data-id="${l.id}">
     <div class="name">${esc(l.namn || '(namn saknas)')}</div>
     <div class="meta">${esc(l.intresse || 'Inget intresse angivet')} · ${ago(l.inkommen)}</div>
@@ -484,7 +502,7 @@ function renderModal() {
   <div class="m-head">
     <div class="m-title">
       <div style="flex:1"><h2>${esc(l.namn || '(namn saknas)')}</h2>
-        <div class="m-sub">#${l.id} · inkom ${fmtDate(l.inkommen, true)} · ${esc(l.kalla || 'okänd källa')}</div></div>
+        <div class="m-sub">#${l.id} · inkom ${fmtDate(l.inkommen, true)} · ${esc((srcInfo(l.kalla) || { full: 'okänd källa' }).full)}</div></div>
       <button class="x" id="mClose" aria-label="Stäng">×</button>
     </div>
     <div class="chips">${S.board.statuses.map(s =>
@@ -503,6 +521,7 @@ function renderModal() {
       <div class="kv"><div class="k">E-post</div><div class="v">${em ? `<a href="mailto:${esc(em)}">${esc(em)}</a>` : '–'}</div></div>
       <div class="kv"><div class="k">Intresse</div><div class="v">${esc(l.intresse || '–')}</div></div>
       <div class="kv"><div class="k">Tränat FF/CrossFit</div><div class="v">${l.erfarenhet === 'Ja' ? 'Ja – ingen introkurs' : l.erfarenhet === 'Nej' ? 'Nej – introkurs' : '–'}</div></div>
+      <div class="kv"><div class="k">Källa</div><div class="v" title="${esc(l.kalla || '')}">${esc((srcInfo(l.kalla) || { full: '–' }).full)}</div></div>
       <div class="kv"><div class="k">Bäst att nå</div><div class="v">${esc(l.tid || 'Spelar ingen roll')}</div></div>
       <div class="kv"><div class="k">Samtalsförsök</div><div class="v">${l.forsok || 0}${l.senastKontaktad ? ' · senast ' + fmtDate(l.senastKontaktad, true) : ''}</div></div>
       <div class="kv"><div class="k">Ej nådd</div><div class="v">${l.ejNaddSedan ? `sedan ${fmtDate(l.ejNaddSedan)} (${nad} d)` : '–'}</div></div>
