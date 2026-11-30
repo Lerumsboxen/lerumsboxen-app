@@ -62,6 +62,7 @@
   }
   button:hover { background: var(--red-dark); }
   button:disabled { opacity: .6; cursor: wait; }
+  .after-note { margin: .75rem 0 0; font-size: .88rem; color: #a1a1aa; text-align: center; }
   .error { display: none; background: rgba(232,0,29,.12); border: 1px solid var(--red); color: #ffb3bd; border-radius: 8px; padding: .7rem .85rem; font-size: .9rem; margin-bottom: 1rem; }
   .done { display: none; text-align: center; padding: 2.5rem 1.25rem; }
   .done h2 { font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: 2.2rem; color: var(--success); }
@@ -228,7 +229,8 @@ src="https://www.facebook.com/tr?id=1663730088550791&ev=PageView&noscript=1"
       </label>
     </div>
 
-    <button type="submit" id="submitBtn">Skicka – ring upp mig</button>
+    <button type="submit" id="submitBtn">Skicka</button>
+    <p class="after-note">Vi börjar med att skicka ett sms där du får välja hur du vill att vi följer upp erbjudandet.</p>
   </form>
 
   <div class="done" id="done" role="status">
@@ -328,7 +330,7 @@ src="https://www.facebook.com/tr?id=1663730088550791&ev=PageView&noscript=1"
     } catch (ex) {
       showError((ex && ex.message && ex.message !== 'Failed to fetch' ? ex.message + '. ' : '') + 'Kunde inte skicka. Försök igen om en stund.');
       btn.disabled = false;
-      btn.textContent = 'Skicka – ring upp mig';
+      btn.textContent = 'Skicka';
     }
   });
 </script>
