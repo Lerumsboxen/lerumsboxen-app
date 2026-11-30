@@ -18,7 +18,7 @@
 // ===================== KONFIG =====================
 var KONFIG = {
   GYM_NAME:        'Lerumsboxen',
-  NOTIFY_EMAILS:   'info@lerumsboxen.se',  // kommaseparerat, får mejl vid varje nytt lead
+  NOTIFY_EMAILS:   'info@lerumsboxen.com',  // kommaseparerat, får mejl vid varje nytt lead
   SEND_AUTOREPLY:  true,                   // startvärde för bekräftelsemejlet – slås av/på och redigeras sedan i CRM-appen (✉ Utskick)
   AUTOREPLY_FROM_NAME: 'Lerumsboxen',
   REMINDER_HOUR:   8,                      // daglig påminnelse kl 08
