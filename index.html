@@ -14076,6 +14076,10 @@ async function downloadKostschemaAsPdf() {
   const profile = (() => { try { return JSON.parse(localStorage.getItem('lerums_profile') || '{}'); } catch(_) { return {}; } })();
   const memberName = profile.name || 'Kostschema';
 
+  const veckorMedData = weeks.filter(w => w !== null).length;
+  if (veckorMedData === 0) { showToast('Inget kostschema att ladda ner'); return; }
+  if (veckorMedData < 4) showToast(`OBS: Endast ${veckorMedData} av 4 veckor finns — tryck Generera nytt för att fylla på`);
+
   // Hämta saknade recept innan PDF byggs
   const apiKey = localStorage.getItem('lerums_anthropic_key') || '';
   if (apiKey) {
@@ -14298,7 +14302,17 @@ async function downloadKostschemaAsPdf() {
     y += 6;
   }
 
+  if (veckorMedData < 4) {
+    need(10);
+    doc.setTextColor(185, 28, 28);
+    doc.setFontSize(8);
+    doc.setFont('helvetica', 'bold');
+    doc.text(`OBS: Vecka ${[1,2,3,4].filter(i=>!weeks[i-1]).join(', ')} saknas — generera nytt kostschema för att inkludera dem.`, L, y + 4);
+    y += 10;
+  }
+
   const pdfBlob = doc.output('blob');
+  showToast(`PDF klar — ${pages} sidor, ${veckorMedData} veckor`);
   const file = new File([pdfBlob], 'kostschema.pdf', { type: 'application/pdf' });
   try {
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
