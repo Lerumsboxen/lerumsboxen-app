@@ -14031,9 +14031,9 @@ Kön: ${gender}, Ålder: ${age} år, Vikt: ${weight} kg, Längd: ${height} cm
 Mål: ${goal}, Aktivitetsnivå: ${activity}, Kaloritak: ${kcalBase} kcal/dag
 Koststil: ${isVeg ? 'Vegetarisk (inget kött eller fisk)' : 'Allätare'}${allergies ? '\nAllergier/preferenser: ' + allergies : ''}
 
-Returnera EXAKT följande JSON (inget annat, inga kommentarer, inga kodblock):
-{"kaloriMål":${kcalBase},"makroMål":{"protein":0,"kolhydrater":0,"fett":0},"dagar":[{"dag":"Måndag","måltider":[{"typ":"Frukost","namn":"...","ingredienser":["80g havregryn","200ml mjölk"],"makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}},{"typ":"Mellanmål fm","namn":"...","ingredienser":["..."],"makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}},{"typ":"Lunch","namn":"...","ingredienser":["..."],"makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}},{"typ":"Mellanmål em","namn":"...","ingredienser":["..."],"makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}},{"typ":"Middag","namn":"...","ingredienser":["..."],"makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}}],"dagsSumma":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}}],"inköpslista":["..."]}
-Inkludera ALLA 7 dagar (Måndag–Söndag). Håll ingredienslistorna korta (3–5 poster med mängder). Variera maten mellan veckorna.`;
+VIKTIGT: Svara med EXAKT en rad minifierad JSON (inga radbrytningar, inga indragningar, inga mellanslag utanför strängar). Mallen:
+{"kaloriMål":${kcalBase},"makroMål":{"protein":0,"kolhydrater":0,"fett":0},"dagar":[{"dag":"Måndag","måltider":[{"typ":"Frukost","namn":"...","ingredienser":["80g havregryn","200ml mjölk","50g bär"],"makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}},{"typ":"Mellanmål fm","namn":"...","ingredienser":["..."],"makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}},{"typ":"Lunch","namn":"...","ingredienser":["..."],"makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}},{"typ":"Mellanmål em","namn":"...","ingredienser":["..."],"makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}},{"typ":"Middag","namn":"...","ingredienser":["..."],"makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}}],"dagsSumma":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}}],"inköpslista":["..."]}
+Fyll i ALLA 7 dagar (Måndag–Söndag) på en enda rad. Max 4 ingredienser per måltid. Ingen text utanför JSON-objektet.`;
 
   for (let week = 1; week <= 4; week++) {
     const progEl = document.getElementById('ksGenProgress');
