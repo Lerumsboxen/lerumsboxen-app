@@ -13905,22 +13905,7 @@ function renderKostschemaSection() {
   const hasAnyWeek = weeks.some(w => w !== null);
   const pendingIntake = (() => { try { return JSON.parse(localStorage.getItem('lerums_kostschema_pending_intake') || 'null'); } catch(_) { return null; } })();
 
-  if (!hasAnyWeek && pendingIntake) {
-    el.innerHTML = `
-      <div class="card" style="text-align:center;padding:2rem 1.25rem;" id="ksGeneratingCard">
-        <div style="font-size:2rem;margin-bottom:0.75rem;">⚡</div>
-        <div style="font-family:'Bebas Neue';font-size:1.3rem;letter-spacing:0.06em;color:#34d399;margin-bottom:0.5rem;">GENERERAR DITT KOSTSCHEMA</div>
-        <div style="font-size:0.82rem;color:var(--muted);line-height:1.6;margin-bottom:1rem;">AI skapar ett personaliserat kostupplägg med recept och inköpslista för 4 veckor. Det tar ungefär 1–2 minuter.</div>
-        <div id="ksGenProgress" style="font-size:0.78rem;color:var(--muted);">Vecka 1 av 4…</div>
-        <div style="margin-top:0.75rem;height:4px;background:var(--border);border-radius:2px;overflow:hidden;">
-          <div id="ksGenBar" style="height:100%;background:#34d399;width:0%;transition:width 0.4s;border-radius:2px;"></div>
-        </div>
-      </div>`;
-    generateAndStoreKostschema(pendingIntake);
-    return;
-  }
-
-  if (!hasAnyWeek) {
+  if (!hasAnyWeek && !pendingIntake) {
     el.innerHTML = `
       <div class="card" style="text-align:center;padding:2rem 1.25rem;">
         <div style="font-size:2rem;margin-bottom:0.75rem;">📋</div>
@@ -13946,13 +13931,28 @@ function renderKostschemaView(weeks) {
 
   function tabsHtml() {
     return `<div style="display:flex;gap:0.4rem;margin-bottom:1rem;">` +
-      [1,2,3,4].map(w => `<button onclick="setKsWeek(${w})" style="flex:1;font-family:'Barlow Condensed';font-weight:700;font-size:0.78rem;letter-spacing:0.1em;text-transform:uppercase;padding:0.4rem;border:1px solid ${w === currentWeek ? '#34d399' : 'var(--border)'};background:${w === currentWeek ? 'rgba(52,211,153,0.12)' : 'transparent'};color:${w === currentWeek ? '#34d399' : 'var(--muted)'};border-radius:4px;cursor:pointer;">V${w}</button>`).join('') +
+      [1,2,3,4].map(w => {
+        const active = w === currentWeek;
+        const exists = !!weeks[w - 1];
+        const dot = exists ? '' : `<span style="display:inline-block;width:5px;height:5px;border-radius:50%;background:#f87171;vertical-align:middle;margin-left:3px;margin-bottom:1px;"></span>`;
+        return `<button onclick="setKsWeek(${w})" style="flex:1;font-family:'Barlow Condensed';font-weight:700;font-size:0.78rem;letter-spacing:0.1em;text-transform:uppercase;padding:0.4rem;border:1px solid ${active ? '#34d399' : 'var(--border)'};background:${active ? 'rgba(52,211,153,0.12)' : 'transparent'};color:${active ? '#34d399' : 'var(--muted)'};border-radius:4px;cursor:pointer;">V${w}${dot}</button>`;
+      }).join('') +
       `</div>`;
   }
 
   const weekData = weeks[currentWeek - 1];
   if (!weekData) {
-    el.innerHTML = tabsHtml() + `<div style="font-size:0.82rem;color:var(--muted);text-align:center;padding:2rem;">Vecka ${currentWeek} inte genererad ännu.</div>`;
+    el.innerHTML = tabsHtml() + `
+      <div class="card" style="text-align:center;padding:2rem 1.25rem;" id="ksWeekGenCard_${currentWeek}">
+        <div style="font-size:2rem;margin-bottom:0.75rem;">⚡</div>
+        <div style="font-family:'Bebas Neue';font-size:1.2rem;letter-spacing:0.06em;color:#34d399;margin-bottom:0.4rem;">VECKA ${currentWeek} EJ GENERERAD</div>
+        <div style="font-size:0.82rem;color:var(--muted);line-height:1.6;margin-bottom:1rem;">Generera ett personaliserat kostupplägg för vecka ${currentWeek}. Det tar ca 20–30 sekunder.</div>
+        <div id="ksGenProgress" style="font-size:0.78rem;color:var(--muted);min-height:1.1em;"></div>
+        <div style="margin-top:0.5rem;margin-bottom:1rem;height:4px;background:var(--border);border-radius:2px;overflow:hidden;">
+          <div id="ksGenBar" style="height:100%;background:#34d399;width:0%;transition:width 0.4s;border-radius:2px;"></div>
+        </div>
+        <button id="ksWeekGenBtn_${currentWeek}" onclick="generateWeek(${currentWeek})" style="background:#34d399;color:#000;font-family:'Barlow Condensed';font-weight:700;font-size:0.88rem;letter-spacing:0.1em;text-transform:uppercase;border:none;border-radius:4px;padding:0.6rem 1.5rem;cursor:pointer;">GENERERA VECKA ${currentWeek} →</button>
+      </div>`;
     return;
   }
 
@@ -14023,7 +14023,8 @@ function renderKostschemaView(weeks) {
     ${listaHtml}
     <div style="margin-top:1.5rem;display:flex;gap:0.75rem;flex-wrap:wrap;justify-content:center;">
       <button onclick="downloadKostschemaAsPdf()" style="background:#34d399;color:#111;font-family:'Barlow Condensed';font-weight:700;font-size:0.85rem;letter-spacing:0.1em;text-transform:uppercase;border:none;border-radius:5px;padding:0.6rem 1.5rem;cursor:pointer;">📄 Ladda ner PDF</button>
-      <button onclick="if(confirm('Radera befintligt kostschema och skapa ett nytt?')){[1,2,3,4].forEach(w=>localStorage.removeItem('lerums_ks_week_'+w));localStorage.removeItem('lerums_kostschema_pending_intake');regenerateKostschema();}" style="background:transparent;color:var(--muted);font-family:'Barlow Condensed';font-weight:700;font-size:0.85rem;letter-spacing:0.1em;text-transform:uppercase;border:1px solid var(--border);border-radius:5px;padding:0.6rem 1.5rem;cursor:pointer;">↺ Generera nytt</button>
+      <button onclick="if(confirm('Regenerera vecka ${currentWeek}? Nuvarande data raderas.')){localStorage.removeItem('lerums_ks_week_${currentWeek}');generateWeek(${currentWeek});}" style="background:transparent;color:var(--muted);font-family:'Barlow Condensed';font-weight:700;font-size:0.85rem;letter-spacing:0.1em;text-transform:uppercase;border:1px solid var(--border);border-radius:5px;padding:0.6rem 1.5rem;cursor:pointer;">↺ Regenerera V${currentWeek}</button>
+      <button onclick="if(confirm('Radera hela kostschemat och fyll i uppgifter igen?')){[1,2,3,4].forEach(w=>localStorage.removeItem('lerums_ks_week_'+w));localStorage.removeItem('lerums_kostschema_pending_intake');regenerateKostschema();}" style="background:transparent;color:var(--muted);font-family:'Barlow Condensed';font-weight:700;font-size:0.75rem;letter-spacing:0.08em;text-transform:uppercase;border:1px solid var(--border);border-radius:5px;padding:0.5rem 1rem;cursor:pointer;">Nytt upplägg</button>
     </div>`;
 }
 
@@ -14355,7 +14356,15 @@ function setKsWeek(w) {
   renderKostschemaView(weeks);
 }
 
-async function generateAndStoreKostschema(intake) {
+async function generateWeek(weekNum) {
+  const intake = (() => { try { return JSON.parse(localStorage.getItem('lerums_kostschema_pending_intake') || 'null'); } catch(_) { return null; } })();
+  if (!intake) { openKostschemaIntakeModal(window._ksKoststil || 'standard'); return; }
+  const btn = document.getElementById('ksWeekGenBtn_' + weekNum);
+  if (btn) { btn.disabled = true; btn.textContent = 'GENERERAR…'; }
+  await generateAndStoreKostschema(intake, weekNum);
+}
+
+async function generateAndStoreKostschema(intake, onlyWeek = null) {
   const apiKey = localStorage.getItem('lerums_anthropic_key') || '';
   if (!apiKey) {
     showToast('Ingen API-nyckel — admin måste spara Anthropic API-nyckeln i Sync-inställningarna');
@@ -14410,17 +14419,18 @@ async function generateAndStoreKostschema(intake) {
     }
   };
 
-  for (let week = 1; week <= 4; week++) {
+  const weeksToGen = onlyWeek ? [onlyWeek] : [1, 2, 3, 4];
+  for (const week of weeksToGen) {
     const progEl = document.getElementById('ksGenProgress');
     const barEl  = document.getElementById('ksGenBar');
-    const base = (week - 1) / 4 * 100;
+    const base = onlyWeek ? 0 : (week - 1) / 4 * 100;
     try {
       const dagar = [];
       let shopList = [];
       for (let d = 0; d < 7; d++) {
         const isLast = d === 6;
-        if (progEl) progEl.textContent = `Vecka ${week} av 4 — ${dagNamn[d]}…`;
-        if (barEl)  barEl.style.width = (base + d / 7 * 25) + '%';
+        if (progEl) progEl.textContent = onlyWeek ? `Vecka ${week} — ${dagNamn[d]}…` : `Vecka ${week} av 4 — ${dagNamn[d]}…`;
+        if (barEl)  barEl.style.width = (base + d / 7 * (onlyWeek ? 100 : 25)) + '%';
         const r = await callApi(makeDayPrompt(dagNamn[d], isLast));
         dagar.push({ dag: dagNamn[d], måltider: r.måltider || [], dagsSumma: r.dagsSumma || { kcal: 0, protein: 0, kolhydrater: 0, fett: 0 } });
         if (isLast && r.inköpslista) shopList = r.inköpslista;
@@ -14437,7 +14447,14 @@ async function generateAndStoreKostschema(intake) {
     }
   }
 
-  try { localStorage.removeItem('lerums_kostschema_pending_intake'); } catch(_) {}
+  if (!onlyWeek) {
+    // Alla 4 veckor genererade — rensa intake-formulär
+    try { localStorage.removeItem('lerums_kostschema_pending_intake'); } catch(_) {}
+  } else {
+    // Checka om alla veckor nu finns — i så fall rensa
+    const allDone = [1,2,3,4].every(w => { try { return !!localStorage.getItem('lerums_ks_week_'+w); } catch(_) { return false; } });
+    if (allDone) try { localStorage.removeItem('lerums_kostschema_pending_intake'); } catch(_) {}
+  }
   if (document.getElementById('ksGenBar')) document.getElementById('ksGenBar').style.width = '100%';
   setTimeout(() => renderKostschemaSection(), 400);
 }
