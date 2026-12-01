@@ -14067,12 +14067,20 @@ ${m.recept ? `<div class="recept">${esc(m.recept)}</div>` : ''}
   });
 
   html += `</body></html>`;
-  const win = window.open('','_blank');
-  if (!win) { showToast('Tillåt popup-fönster för att ladda ner PDF'); return; }
-  win.document.write(html);
-  win.document.close();
-  win.focus();
-  setTimeout(() => { win.print(); }, 600);
+  try {
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'kostschema.html';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    showToast('Filen laddades ner — öppna den i en webbläsare och välj Skriv ut → Spara som PDF');
+  } catch(e) {
+    showToast('Kunde inte ladda ner: ' + e.message);
+  }
 }
 
 function setKsWeek(w) {
