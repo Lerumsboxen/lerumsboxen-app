@@ -13995,8 +13995,9 @@ function renderKostschemaView(weeks) {
     </div>
     ${dagarHtml}
     ${listaHtml}
-    <div style="margin-top:1.5rem;text-align:center;">
-      <button onclick="downloadKostschemaAsPdf()" style="background:#34d399;color:#111;font-family:'Barlow Condensed';font-weight:700;font-size:0.85rem;letter-spacing:0.1em;text-transform:uppercase;border:none;border-radius:5px;padding:0.6rem 1.5rem;cursor:pointer;">📄 Ladda ner PDF (alla 4 veckor)</button>
+    <div style="margin-top:1.5rem;display:flex;gap:0.75rem;flex-wrap:wrap;justify-content:center;">
+      <button onclick="downloadKostschemaAsPdf()" style="background:#34d399;color:#111;font-family:'Barlow Condensed';font-weight:700;font-size:0.85rem;letter-spacing:0.1em;text-transform:uppercase;border:none;border-radius:5px;padding:0.6rem 1.5rem;cursor:pointer;">📄 Ladda ner PDF</button>
+      <button onclick="if(confirm('Radera befintligt kostschema och skapa ett nytt?')){[1,2,3,4].forEach(w=>localStorage.removeItem('lerums_ks_week_'+w));localStorage.removeItem('lerums_kostschema_pending_intake');regenerateKostschema();}" style="background:transparent;color:var(--muted);font-family:'Barlow Condensed';font-weight:700;font-size:0.85rem;letter-spacing:0.1em;text-transform:uppercase;border:1px solid var(--border);border-radius:5px;padding:0.6rem 1.5rem;cursor:pointer;">↺ Generera nytt</button>
     </div>`;
 }
 

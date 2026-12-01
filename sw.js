@@ -1,4 +1,4 @@
-const CACHE = 'app-v55';
+const CACHE = 'app-v56';
 
 self.addEventListener('install', e => {
   self.skipWaiting();
