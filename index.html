@@ -14029,11 +14029,8 @@ async function generateAndStoreKostschema(intake) {
   const dagNamn = ['Måndag','Tisdag','Onsdag','Torsdag','Fredag','Lördag','Söndag'];
   const pInfo = `${gender}, ${age}år, ${weight}kg, ${height}cm, ${goal}, ${activity}, ${kcalBase}kcal/dag, ${isVeg?'vegetarisk':'allätare'}${allergies?', allergier: '+allergies:''}`;
 
-  const make2DayPrompt = (d1, d2) =>
-    `Kostplanerare. Person: ${pInfo}.\nGenerera kostschema för EXAKT 2 dagar: ${d1} och ${d2}.\nSvara KUN med JSON (inga kodblock, ingen text utanför):\n{"dagar":[{"dag":"${d1}","måltider":[{"typ":"Frukost","namn":"...","ingredienser":["...","...","..."],"makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}},{"typ":"Mellanmål fm","namn":"...","ingredienser":["...","..."],"makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}},{"typ":"Lunch","namn":"...","ingredienser":["...","...","..."],"makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}},{"typ":"Mellanmål em","namn":"...","ingredienser":["...","..."],"makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}},{"typ":"Middag","namn":"...","ingredienser":["...","...","...","..."],"makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}}],"dagsSumma":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}},{"dag":"${d2}","måltider":[{"typ":"Frukost","namn":"...","ingredienser":["...","...","..."],"makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}},{"typ":"Mellanmål fm","namn":"...","ingredienser":["...","..."],"makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}},{"typ":"Lunch","namn":"...","ingredienser":["...","...","..."],"makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}},{"typ":"Mellanmål em","namn":"...","ingredienser":["...","..."],"makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}},{"typ":"Middag","namn":"...","ingredienser":["...","...","...","..."],"makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}}],"dagsSumma":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}}]}`;
-
-  const makeLastDayPrompt = (d) =>
-    `Kostplanerare. Person: ${pInfo}.\nGenerera kostschema för ${d} PLUS en inköpslista för hela veckans 7 dagar.\nSvara KUN med JSON:\n{"dagar":[{"dag":"${d}","måltider":[{"typ":"Frukost","namn":"...","ingredienser":["...","...","..."],"makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}},{"typ":"Mellanmål fm","namn":"...","ingredienser":["...","..."],"makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}},{"typ":"Lunch","namn":"...","ingredienser":["...","...","..."],"makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}},{"typ":"Mellanmål em","namn":"...","ingredienser":["...","..."],"makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}},{"typ":"Middag","namn":"...","ingredienser":["...","...","...","..."],"makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}}],"dagsSumma":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}}],"inköpslista":["...","...","..."]}`;
+  const makeDayPrompt = (dag, addShopList) =>
+    `Kostplanerare. Person: ${pInfo}.\nGenerera kostschema för EXAKT 1 dag: ${dag}.${addShopList ? ' PLUS inköpslista för hela veckans 7 dagar.' : ''}\nSvara KUN med JSON (inga kodblock):\n{"dag":"${dag}","måltider":[{"typ":"Frukost","namn":"...","ingredienser":["...","...","..."],"makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}},{"typ":"Mellanmål fm","namn":"...","ingredienser":["...","..."],"makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}},{"typ":"Lunch","namn":"...","ingredienser":["...","...","..."],"makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}},{"typ":"Mellanmål em","namn":"...","ingredienser":["...","..."],"makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}},{"typ":"Middag","namn":"...","ingredienser":["...","...","...","..."],"makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}}],"dagsSumma":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}${addShopList ? ',"inköpslista":["...","...","..."]' : ''}}`;
 
   const callApi = async (prompt) => {
     const resp = await fetch('https://api.anthropic.com/v1/messages', {
@@ -14059,28 +14056,17 @@ async function generateAndStoreKostschema(intake) {
     const barEl  = document.getElementById('ksGenBar');
     const base = (week - 1) / 4 * 100;
     try {
-      if (progEl) progEl.textContent = `Vecka ${week} av 4 — Mån–Tis…`;
-      if (barEl)  barEl.style.width = base + '%';
-      const p1 = await callApi(make2DayPrompt(dagNamn[0], dagNamn[1]));
-
-      if (progEl) progEl.textContent = `Vecka ${week} av 4 — Ons–Tor…`;
-      if (barEl)  barEl.style.width = (base + 6) + '%';
-      const p2 = await callApi(make2DayPrompt(dagNamn[2], dagNamn[3]));
-
-      if (progEl) progEl.textContent = `Vecka ${week} av 4 — Fre–Lör…`;
-      if (barEl)  barEl.style.width = (base + 12) + '%';
-      const p3 = await callApi(make2DayPrompt(dagNamn[4], dagNamn[5]));
-
-      if (progEl) progEl.textContent = `Vecka ${week} av 4 — Sön + inköpslista…`;
-      if (barEl)  barEl.style.width = (base + 18) + '%';
-      const p4 = await callApi(makeLastDayPrompt(dagNamn[6]));
-
-      const weekData = {
-        kaloriMål: kcalBase,
-        makroMål: { protein: 0, kolhydrater: 0, fett: 0 },
-        dagar: [...(p1.dagar||[]), ...(p2.dagar||[]), ...(p3.dagar||[]), ...(p4.dagar||[])],
-        inköpslista: p4.inköpslista || []
-      };
+      const dagar = [];
+      let shopList = [];
+      for (let d = 0; d < 7; d++) {
+        const isLast = d === 6;
+        if (progEl) progEl.textContent = `Vecka ${week} av 4 — ${dagNamn[d]}…`;
+        if (barEl)  barEl.style.width = (base + d / 7 * 25) + '%';
+        const r = await callApi(makeDayPrompt(dagNamn[d], isLast));
+        dagar.push({ dag: dagNamn[d], måltider: r.måltider || [], dagsSumma: r.dagsSumma || { kcal: 0, protein: 0, kolhydrater: 0, fett: 0 } });
+        if (isLast && r.inköpslista) shopList = r.inköpslista;
+      }
+      const weekData = { kaloriMål: kcalBase, makroMål: { protein: 0, kolhydrater: 0, fett: 0 }, dagar, inköpslista: shopList };
       try { localStorage.setItem('lerums_ks_week_' + week, JSON.stringify(weekData)); } catch(_) {}
       try { await xhrPost(APPS_SCRIPT_URL, { action: 'saveKostschemaWeek', memberName: profile.name || '', week, data: weekData, koststil }); } catch(_) {}
     } catch(e) {
