@@ -14026,17 +14026,13 @@ async function generateAndStoreKostschema(intake) {
     return tdee;
   })();
 
-  for (let week = 1; week <= 4; week++) {
-    const progEl = document.getElementById('ksGenProgress');
-    const barEl  = document.getElementById('ksGenBar');
-    if (progEl) progEl.textContent = `Vecka ${week} av 4…`;
-    if (barEl)  barEl.style.width = ((week - 1) / 4 * 100) + '%';
+  const personInfo = `Kön: ${gender}, Ålder: ${age} år, Vikt: ${weight} kg, Längd: ${height} cm\nMål: ${goal}, Aktivitetsnivå: ${activity}, Kaloritak: ${kcalBase} kcal/dag\nKoststil: ${isVeg ? 'Vegetarisk (inget kött eller fisk)' : 'Allätare'}${allergies ? '\nAllergier/preferenser: ' + allergies : ''}`;
 
-    const prompt = `Du är en professionell kostplanerare. Generera ett detaljerat kostschema för vecka ${week} av 4 för följande person:
-Kön: ${gender}, Ålder: ${age} år, Vikt: ${weight} kg, Längd: ${height} cm
-Mål: ${goal}, Aktivitetsnivå: ${activity}, Kaloritak: ${kcalBase} kcal/dag
-Koststil: ${isVeg ? 'Vegetarisk (inget kött eller fisk)' : 'Allätare'}
-${allergies ? 'Allergier/preferenser: ' + allergies : ''}
+  const dagNamn = ['Måndag','Tisdag','Onsdag','Torsdag','Fredag','Lördag','Söndag'];
+  const makeDagPrompt = (week, dagSlice, includeInköp) => {
+    const dagList = dagSlice.map(d => `"dag": "${d}"`).join(', ');
+    return `Du är en professionell kostplanerare. Generera ett detaljerat kostschema för ${dagSlice.join(', ')} i vecka ${week} av 4 för följande person:
+${personInfo}
 
 Returnera EXAKT följande JSON (inget annat, inga kommentarer):
 {
@@ -14044,7 +14040,7 @@ Returnera EXAKT följande JSON (inget annat, inga kommentarer):
   "makroMål": {"protein": 0, "kolhydrater": 0, "fett": 0},
   "dagar": [
     {
-      "dag": "Måndag",
+      "dag": "${dagSlice[0]}",
       "måltider": [
         {"typ": "Frukost", "namn": "...", "ingredienser": ["..."], "recept": "...", "makros": {"kcal": 0, "protein": 0, "kolhydrater": 0, "fett": 0}},
         {"typ": "Mellanmål fm", "namn": "...", "ingredienser": ["..."], "recept": "...", "makros": {"kcal": 0, "protein": 0, "kolhydrater": 0, "fett": 0}},
@@ -14054,38 +14050,59 @@ Returnera EXAKT följande JSON (inget annat, inga kommentarer):
       ],
       "dagsSumma": {"kcal": 0, "protein": 0, "kolhydrater": 0, "fett": 0}
     }
-  ],
-  "inköpslista": ["..."]
+  ]${includeInköp ? ',\n  "inköpslista": ["..."]' : ''}
 }
-Inkludera ALLA 7 dagar (Måndag–Söndag) med 5 måltider per dag och verkliga mängder i ingredienserna.`;
+Inkludera EXAKT ${dagSlice.length} dag(ar): ${dagSlice.join(', ')}. Verkliga mängder i ingredienserna.${includeInköp ? ' Inköpslistan ska täcka hela veckans alla dagar.' : ''}`;
+  };
+
+  const callApi = async (prompt) => {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'content-type': 'application/json',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-haiku-5-5',
+        max_tokens: 8192,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    if (!resp.ok) {
+      let errBody = '';
+      try { const j = await resp.json(); errBody = j?.error?.message || JSON.stringify(j); } catch(_) {}
+      throw new Error('API ' + resp.status + (errBody ? ': ' + errBody : ''));
+    }
+    const result = await resp.json();
+    const text = result?.content?.[0]?.text || '';
+    const jsonMatch = text.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) throw new Error('Kunde inte tolka API-svar');
+    return JSON.parse(jsonMatch[0]);
+  };
+
+  for (let week = 1; week <= 4; week++) {
+    const progEl = document.getElementById('ksGenProgress');
+    const barEl  = document.getElementById('ksGenBar');
 
     try {
-      const resp = await fetch('https://api.anthropic.com/v1/messages', {
-        method: 'POST',
-        headers: {
-          'x-api-key': apiKey,
-          'anthropic-version': '2023-06-01',
-          'content-type': 'application/json',
-          'anthropic-dangerous-direct-browser-access': 'true'
-        },
-        body: JSON.stringify({
-          model: 'claude-haiku-5-5',
-          max_tokens: 16000,
-          messages: [{ role: 'user', content: prompt }]
-        })
-      });
-      if (!resp.ok) {
-        let errBody = '';
-        try { const j = await resp.json(); errBody = j?.error?.message || JSON.stringify(j); } catch(_) {}
-        throw new Error('API ' + resp.status + (errBody ? ': ' + errBody : ''));
-      }
-      const result = await resp.json();
-      const text = result?.content?.[0]?.text || '';
-      const jsonMatch = text.match(/\{[\s\S]*\}/);
-      if (!jsonMatch) throw new Error('Kunde inte tolka API-svar för vecka ' + week);
-      const weekData = JSON.parse(jsonMatch[0]);
+      if (progEl) progEl.textContent = `Vecka ${week} av 4 — dag 1–4…`;
+      if (barEl)  barEl.style.width = ((week - 1) / 4 * 100) + '%';
+      const part1 = await callApi(makeDagPrompt(week, dagNamn.slice(0, 4), false));
+
+      if (progEl) progEl.textContent = `Vecka ${week} av 4 — dag 5–7…`;
+      if (barEl)  barEl.style.width = ((week - 1) / 4 * 100 + 12.5) + '%';
+      const part2 = await callApi(makeDagPrompt(week, dagNamn.slice(4, 7), true));
+
+      const weekData = {
+        kaloriMål: part1.kaloriMål || kcalBase,
+        makroMål: part1.makroMål || part2.makroMål || { protein: 0, kolhydrater: 0, fett: 0 },
+        dagar: [...(part1.dagar || []), ...(part2.dagar || [])],
+        inköpslista: part2.inköpslista || []
+      };
+
       try { localStorage.setItem('lerums_ks_week_' + week, JSON.stringify(weekData)); } catch(_) {}
-      // Save to Apps Script for persistence
       try {
         await xhrPost(APPS_SCRIPT_URL, {
           action: 'saveKostschemaWeek',
