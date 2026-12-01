@@ -14044,10 +14044,11 @@ async function generateAndStoreKostschema(intake) {
     }
     const result = await resp.json();
     const stop = result?.stop_reason || '';
-    const text = result?.content?.[0]?.text || '';
+    const content0 = result?.content?.[0];
+    const text = content0?.text || '';
     if (stop === 'max_tokens') throw new Error('Svar avkortat (' + (result?.usage?.output_tokens||'?') + ' tokens)');
     const m = text.match(/\{[\s\S]*\}/);
-    if (!m) throw new Error('Ingen JSON: ' + text.slice(0, 100));
+    if (!m) throw new Error('Ingen JSON (stop=' + stop + ' typ=' + (content0?.type||'?') + ' tokens=' + (result?.usage?.output_tokens||'?') + '): ' + text.slice(0, 150));
     try { return JSON.parse(m[0]); } catch(pe) { throw new Error('JSON: ' + pe.message); }
   };
 
