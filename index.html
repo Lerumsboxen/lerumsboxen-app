@@ -14076,6 +14076,36 @@ async function downloadKostschemaAsPdf() {
   const profile = (() => { try { return JSON.parse(localStorage.getItem('lerums_profile') || '{}'); } catch(_) { return {}; } })();
   const memberName = profile.name || 'Kostschema';
 
+  // Hämta saknade recept innan PDF byggs
+  const apiKey = localStorage.getItem('lerums_anthropic_key') || '';
+  if (apiKey) {
+    const missing = [];
+    weeks.forEach((w, wi) => (w?.dagar || []).forEach((dag, di) =>
+      (dag.måltider || []).forEach((m, mi) => { if (!m.recept) missing.push({ wi, di, mi, m, w }); })
+    ));
+    if (missing.length) {
+      showToast(`Hämtar ${missing.length} recept till PDF…`);
+      for (let idx = 0; idx < missing.length; idx++) {
+        const { wi, di, mi, m, w } = missing[idx];
+        try {
+          const prompt = `Skriv ett enkelt matlagningsrecept för "${m.namn}" med ingredienser: ${(m.ingredienser||[]).join(', ')}.\nSvara med 4-6 numrerade steg på svenska, max 2 meningar per steg. Bara stegen, ingen inledning.`;
+          const rsp = await fetch('https://api.anthropic.com/v1/messages', {
+            method: 'POST',
+            headers: { 'x-api-key': apiKey, 'anthropic-version': '2023-06-01', 'content-type': 'application/json', 'anthropic-dangerous-direct-browser-access': 'true' },
+            body: JSON.stringify({ model: 'claude-haiku-5-5', max_tokens: 512, messages: [{ role: 'user', content: prompt }] })
+          });
+          const res = await rsp.json();
+          const tb = (res?.content || []).find(b => b.type === 'text');
+          if (tb?.text?.trim()) m.recept = tb.text.trim();
+        } catch(_) {}
+        if ((idx + 1) % 5 === 0 || idx === missing.length - 1)
+          showToast(`Recept ${idx + 1}/${missing.length} hämtade…`);
+      }
+      // Spara uppdaterad data i localStorage
+      weeks.forEach((w, wi) => { if (w) try { localStorage.setItem('lerums_ks_week_' + (wi + 1), JSON.stringify(w)); } catch(_) {} });
+    }
+  }
+
   if (!window.jspdf) {
     showToast('Laddar PDF-motor…');
     await new Promise((resolve, reject) => {
