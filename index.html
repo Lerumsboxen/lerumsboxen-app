@@ -14398,12 +14398,16 @@ async function generateAndStoreKostschema(intake) {
     const text = textBlock?.text || '';
     const m = text.match(/\{[\s\S]*\}/);
     if (!m) throw new Error('Ingen JSON (stop=' + stop + ' blocks=' + (result?.content||[]).map(b=>b.type).join(',') + ' tokens=' + (result?.usage?.output_tokens||'?') + '): ' + text.slice(0, 150));
-    // Sanitera bort literala radbrytningar inuti JSON-strängar (ogiltigt JSON)
+    // Sanitera JSON: radbrytningar, tabs, trailing commas, ogiltiga escape-sekvenser
     const jsonStr = m[0]
       .replace(/\r?\n/g, ' ')
       .replace(/\t/g, ' ')
-      .replace(/,(\s*[}\]])/g, '$1');
-    try { return JSON.parse(jsonStr); } catch(pe) { throw new Error('JSON: ' + pe.message); }
+      .replace(/,(\s*[}\]])/g, '$1')
+      .replace(/\\([^"\\/bfnrtu0-9])/g, (_, c) => c); // ta bort ogiltiga escape-seq (t.ex. \4, \s)
+    try { return JSON.parse(jsonStr); } catch(pe) {
+      console.error('[KS] JSON parse fail pos~' + pe.message + '\nJSON (700 ch):', jsonStr.substring(0, 700));
+      throw new Error('JSON: ' + pe.message);
+    }
   };
 
   for (let week = 1; week <= 4; week++) {
