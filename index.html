@@ -13786,6 +13786,7 @@ async function saveSlidesConfig() {
 // ===== KOSTSCHEMA =====
 
 function hasKostschemaAccess() {
+  if (isAdmin()) return true;
   if (window._kostschemaAccess === 'granted') return true;
   try {
     const names = JSON.parse(localStorage.getItem('lerums_kostschema_members') || '[]');
