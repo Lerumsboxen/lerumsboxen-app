@@ -13957,14 +13957,22 @@ function renderKostschemaView(weeks) {
   }
 
   const { kaloriMål = 0, makroMål = {}, dagar = [], inköpslista = [] } = weekData;
+  const weeklySum = dagar.reduce((acc, dag) => {
+    ['kcal','protein','kolhydrater','fett'].forEach(k => { acc[k] = (acc[k]||0) + (dag.dagsSumma?.[k]||0); });
+    return acc;
+  }, {});
+  const dagAntal = Math.max(1, dagar.length);
+  const dagAvg = { protein: Math.round((weeklySum.protein||0)/dagAntal), kolhydrater: Math.round((weeklySum.kolhydrater||0)/dagAntal), fett: Math.round((weeklySum.fett||0)/dagAntal) };
 
+  window._ksReceptData = {};
   const dagarHtml = (dagar).map((dag, di) => {
     const måltider = (dag.måltider || []).map((m, mi) => {
       const receptId = `recept_v${currentWeek}_d${di}_m${mi}`;
+      window._ksReceptData[receptId] = { week: currentWeek, di, mi, namn: m.namn || '', ingredienser: m.ingredienser || [] };
       const receptHtml = m.recept
         ? `<div style="font-size:0.75rem;color:var(--muted);line-height:1.6;margin-top:0.3rem;white-space:pre-line;">${m.recept}</div>`
         : `<div id="${receptId}_wrap" style="margin-top:0.3rem;">
-            <button id="${receptId}_btn" onclick="loadRecept('${receptId}',${currentWeek},${di},${mi},${JSON.stringify(m.namn||'').replace(/'/g,"\\'")},'${(m.ingredienser||[]).join(', ').replace(/'/g,"\\'")}')" style="font-size:0.72rem;color:#34d399;background:transparent;border:none;cursor:pointer;padding:0;font-family:inherit;">▸ Visa recept</button>
+            <button id="${receptId}_btn" onclick="loadReceptById('${receptId}')" style="font-size:0.72rem;color:#34d399;background:transparent;border:none;cursor:pointer;padding:0;font-family:inherit;">▸ Visa recept</button>
            </div>`;
       return `
       <div style="border:1px solid var(--border);border-radius:6px;padding:0.75rem;margin-bottom:0.5rem;">
@@ -13990,6 +13998,15 @@ function renderKostschemaView(weeks) {
       </div>`;
   }).join('');
 
+  const veckosummaHtml = `
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:6px;padding:0.6rem 0.75rem;margin-bottom:1rem;">
+      <div style="font-size:0.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.3rem;">Veckosumma</div>
+      <div style="display:flex;gap:1rem;flex-wrap:wrap;">
+        <div><div style="font-size:0.6rem;color:var(--muted);">Kalorier</div><div style="font-family:'Bebas Neue';font-size:1rem;color:#34d399;">${weeklySum.kcal||0} kcal</div></div>
+        ${['protein','kolhydrater','fett'].map(k=>`<div><div style="font-size:0.6rem;color:var(--muted);">${k.charAt(0).toUpperCase()+k.slice(1)}</div><div style="font-family:'Bebas Neue';font-size:1rem;color:var(--text);">${weeklySum[k]||0}g</div></div>`).join('')}
+      </div>
+    </div>`;
+
   const listaHtml = inköpslista.length ? `
     <div style="margin-top:1rem;" id="ksShoppingList_v${currentWeek}">
       <div style="font-family:'Bebas Neue';font-size:1rem;letter-spacing:0.08em;color:var(--text);margin-bottom:0.5rem;">INKÖPSLISTA — VECKA ${currentWeek}</div>
@@ -13998,15 +14015,22 @@ function renderKostschemaView(weeks) {
 
   el.innerHTML = tabsHtml() + `
     <div style="background:var(--card);border:1px solid var(--border);border-radius:6px;padding:0.75rem;margin-bottom:1rem;display:flex;gap:1rem;flex-wrap:wrap;">
-      <div><div style="font-size:0.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;">Kaloritak</div><div style="font-family:'Bebas Neue';font-size:1.3rem;color:#34d399;">${kaloriMål} kcal</div></div>
-      ${['protein','kolhydrater','fett'].map(k => `<div><div style="font-size:0.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;">${k}</div><div style="font-family:'Bebas Neue';font-size:1.3rem;color:var(--text);">${makroMål[k] || 0}g</div></div>`).join('')}
+      <div><div style="font-size:0.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;">Kalorimål/dag</div><div style="font-family:'Bebas Neue';font-size:1.3rem;color:#34d399;">${kaloriMål} kcal</div></div>
+      ${['protein','kolhydrater','fett'].map(k => `<div><div style="font-size:0.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;">${k}/dag</div><div style="font-family:'Bebas Neue';font-size:1.3rem;color:var(--text);">${dagAvg[k] || 0}g</div></div>`).join('')}
     </div>
     ${dagarHtml}
+    ${veckosummaHtml}
     ${listaHtml}
     <div style="margin-top:1.5rem;display:flex;gap:0.75rem;flex-wrap:wrap;justify-content:center;">
       <button onclick="downloadKostschemaAsPdf()" style="background:#34d399;color:#111;font-family:'Barlow Condensed';font-weight:700;font-size:0.85rem;letter-spacing:0.1em;text-transform:uppercase;border:none;border-radius:5px;padding:0.6rem 1.5rem;cursor:pointer;">📄 Ladda ner PDF</button>
       <button onclick="if(confirm('Radera befintligt kostschema och skapa ett nytt?')){[1,2,3,4].forEach(w=>localStorage.removeItem('lerums_ks_week_'+w));localStorage.removeItem('lerums_kostschema_pending_intake');regenerateKostschema();}" style="background:transparent;color:var(--muted);font-family:'Barlow Condensed';font-weight:700;font-size:0.85rem;letter-spacing:0.1em;text-transform:uppercase;border:1px solid var(--border);border-radius:5px;padding:0.6rem 1.5rem;cursor:pointer;">↺ Generera nytt</button>
     </div>`;
+}
+
+function loadReceptById(receptId) {
+  const d = window._ksReceptData?.[receptId];
+  if (!d) return;
+  loadRecept(receptId, d.week, d.di, d.mi, d.namn, d.ingredienser.join(', '));
 }
 
 async function loadRecept(receptId, week, di, mi, namn, ingredienser) {
@@ -14050,90 +14074,211 @@ async function downloadKostschemaAsPdf() {
     try { const d = localStorage.getItem('lerums_ks_week_' + i); weeks.push(d ? JSON.parse(d) : null); } catch(_) { weeks.push(null); }
   }
   const profile = (() => { try { return JSON.parse(localStorage.getItem('lerums_profile') || '{}'); } catch(_) { return {}; } })();
-  const name = profile.name || 'Kostschema';
-  const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const memberName = profile.name || 'Kostschema';
 
-  let html = `<!DOCTYPE html><html lang="sv"><head><meta charset="UTF-8"><title>${esc(name)} — Kostschema</title><style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Arial,sans-serif;font-size:11px;color:#111;padding:16px}
-h1{font-size:18px;border-bottom:3px solid #22c55e;padding-bottom:6px;margin-bottom:14px;color:#111}
-h2{font-size:14px;color:#15803d;margin:18px 0 6px;border-bottom:1px solid #d1fae5;padding-bottom:3px}
-.day-sum{font-size:10px;color:#555;text-align:right;margin-bottom:6px}
-.meal{border:1px solid #e5e7eb;border-radius:4px;padding:8px;margin-bottom:6px;page-break-inside:avoid}
-.meal-head{display:flex;justify-content:space-between;font-weight:bold;font-size:11px;margin-bottom:3px}
-.meal-ing{color:#555;font-size:10px;margin-bottom:4px}
-.macros{display:flex;gap:6px;font-size:9px;color:#666;margin-bottom:4px}
-.macros span{background:#f3f4f6;padding:1px 5px;border-radius:3px}
-.recept{font-size:10px;color:#333;border-left:3px solid #22c55e;padding-left:7px;margin-top:4px;white-space:pre-line;line-height:1.6}
-.shopping{margin-top:12px;padding:10px;background:#f0fdf4;border-radius:5px;page-break-inside:avoid}
-.shopping h3{font-size:12px;color:#15803d;margin-bottom:6px}
-.shop-grid{columns:2;column-gap:16px;font-size:10px;line-height:1.9}
-.week{page-break-before:always}
-.week:first-child{page-break-before:avoid}
-.meta{font-size:10px;color:#777;margin-bottom:14px}
-.kcal-bar{background:#f0fdf4;border:1px solid #d1fae5;border-radius:4px;padding:7px 12px;display:flex;gap:20px;margin-bottom:12px;flex-wrap:wrap}
-.kcal-bar div{text-align:center}
-.kcal-bar .lbl{font-size:9px;text-transform:uppercase;color:#555;letter-spacing:.05em}
-.kcal-bar .val{font-size:14px;font-weight:bold;color:#15803d}
-@media print{body{padding:0}@page{margin:15mm}}
-</style></head><body>`;
-
-  html += `<h1>${esc(name)} — Personligt Kostschema</h1><div class="meta">Genererat ${new Date().toLocaleDateString('sv-SE')} · 4 veckors upplägg</div>`;
-
-  weeks.forEach((week, wi) => {
-    if (!week) return;
-    html += `<div class="week"><h1>Vecka ${wi+1}</h1>`;
-    html += `<div class="kcal-bar"><div><div class="lbl">Kalorimål</div><div class="val">${week.kaloriMål||0} kcal</div></div>`;
-    ['protein','kolhydrater','fett'].forEach(k => {
-      html += `<div><div class="lbl">${k.charAt(0).toUpperCase()+k.slice(1)}</div><div class="val">${(week.makroMål||{})[k]||0}g</div></div>`;
+  if (!window.jspdf) {
+    showToast('Laddar PDF-motor…');
+    await new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+      s.onload = resolve;
+      s.onerror = () => reject(new Error('Kunde inte ladda PDF-bibliotek'));
+      document.head.appendChild(s);
     });
-    html += `</div>`;
+  }
 
-    (week.dagar||[]).forEach(dag => {
-      const s = dag.dagsSumma||{};
-      html += `<h2>${esc(dag.dag||'')}</h2>`;
-      html += `<div class="day-sum">${s.kcal||0} kcal · Protein: ${s.protein||0}g · Kolhydrater: ${s.kolhydrater||0}g · Fett: ${s.fett||0}g</div>`;
-      (dag.måltider||[]).forEach(m => {
-        html += `<div class="meal">
-<div class="meal-head"><span>${esc(m.typ||'')} — ${esc(m.namn||'')}</span><span>${m.makros?.kcal||0} kcal</span></div>
-<div class="meal-ing">${(m.ingredienser||[]).map(esc).join(' · ')}</div>
-<div class="macros"><span>Protein: ${m.makros?.protein||0}g</span><span>Kolhydrater: ${m.makros?.kolhydrater||0}g</span><span>Fett: ${m.makros?.fett||0}g</span></div>
-${m.recept ? `<div class="recept">${esc(m.recept)}</div>` : ''}
-</div>`;
-      });
-    });
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' });
+  const PW = 210, PH = 297;
+  const L = 13, R = 13, MB = 13;
+  const CW = PW - L - R;
+  const BOTTOM = PH - MB;
 
-    if ((week.inköpslista||[]).length) {
-      html += `<div class="shopping"><h3>Inköpslista — Vecka ${wi+1}</h3><div class="shop-grid">${week.inköpslista.map(i=>`<div>• ${esc(i)}</div>`).join('')}</div></div>`;
+  let y = 0, pages = 0;
+
+  const addPage = (rightLabel) => {
+    if (pages > 0) doc.addPage();
+    pages++;
+    // Dark header bar
+    doc.setFillColor(18, 18, 18);
+    doc.rect(0, 0, PW, 9, 'F');
+    // Red left accent in header
+    doc.setFillColor(185, 28, 28);
+    doc.rect(0, 0, 3, 9, 'F');
+    doc.setFontSize(6.5);
+    doc.setFont('helvetica', 'bold');
+    doc.setTextColor(255, 255, 255);
+    doc.text('LERUMSBOXEN', L, 5.8);
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(180, 180, 180);
+    doc.text(rightLabel || '', PW - R, 5.8, { align: 'right' });
+    y = 15;
+  };
+
+  const need = (h) => { if (y + h > BOTTOM) addPage(''); };
+
+  addPage(memberName.toUpperCase() + ' — KOSTSCHEMA');
+
+  // Title
+  doc.setTextColor(18, 18, 18);
+  doc.setFontSize(20);
+  doc.setFont('helvetica', 'bold');
+  doc.text('PERSONLIGT KOSTSCHEMA', PW / 2, y + 8, { align: 'center' });
+  y += 11;
+  doc.setFontSize(9);
+  doc.setFont('helvetica', 'normal');
+  doc.setTextColor(100, 100, 100);
+  doc.text(memberName + '  ·  ' + new Date().toLocaleDateString('sv-SE') + '  ·  4 veckors upplägg', PW / 2, y + 2, { align: 'center' });
+  y += 7;
+  doc.setFillColor(185, 28, 28);
+  doc.rect(L, y, CW, 0.8, 'F');
+  y += 8;
+
+  for (let wi = 0; wi < 4; wi++) {
+    const week = weeks[wi];
+    if (!week) continue;
+
+    addPage(`VECKA ${wi + 1}  ·  ${memberName.toUpperCase()}`);
+
+    // Week title bar
+    doc.setFillColor(18, 18, 18);
+    doc.rect(L, y, CW, 9, 'F');
+    doc.setFillColor(185, 28, 28);
+    doc.rect(L, y, 3, 9, 'F');
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(13);
+    doc.setFont('helvetica', 'bold');
+    doc.text(`VECKA ${wi + 1}`, L + 6, y + 6.3);
+    const mk = week.makroMål || {};
+    doc.setFontSize(7);
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(190, 190, 190);
+    doc.text(`${week.kaloriMål || 0} kcal/dag  ·  P: ${mk.protein || 0}g  ·  K: ${mk.kolhydrater || 0}g  ·  F: ${mk.fett || 0}g`, PW - R - 1, y + 6.3, { align: 'right' });
+    y += 13;
+
+    for (const dag of (week.dagar || [])) {
+      const sum = dag.dagsSumma || {};
+      need(10);
+
+      doc.setTextColor(185, 28, 28);
+      doc.setFontSize(9.5);
+      doc.setFont('helvetica', 'bold');
+      doc.text(dag.dag.toUpperCase(), L, y + 3.8);
+      doc.setTextColor(130, 130, 130);
+      doc.setFontSize(7);
+      doc.setFont('helvetica', 'normal');
+      doc.text(`${sum.kcal || 0} kcal  ·  P: ${sum.protein || 0}g  ·  K: ${sum.kolhydrater || 0}g  ·  F: ${sum.fett || 0}g`, PW - R, y + 3.8, { align: 'right' });
+      y += 5;
+      doc.setDrawColor(220, 220, 220);
+      doc.setLineWidth(0.25);
+      doc.line(L, y, PW - R, y);
+      y += 3;
+
+      for (const meal of (dag.måltider || [])) {
+        const ingText = (meal.ingredienser || []).join(' · ');
+        const ingLines = doc.splitTextToSize(ingText, CW - 7);
+        const receptTxt = (meal.recept || '').trim();
+        const receptLines = receptTxt ? doc.splitTextToSize(receptTxt, CW - 9) : [];
+        const boxH = 1.5 + 5.5 + ingLines.length * 3.3 + 3.5 + (receptLines.length ? 1.5 + receptLines.length * 3.4 + 1 : 0) + 1.5;
+
+        need(boxH + 1.5);
+
+        doc.setFillColor(247, 247, 247);
+        doc.rect(L, y, CW, boxH, 'F');
+        doc.setFillColor(185, 28, 28);
+        doc.rect(L, y, 2.5, boxH, 'F');
+
+        let iy = y + 1.5;
+
+        // Type label
+        doc.setFontSize(6);
+        doc.setFont('helvetica', 'bold');
+        doc.setTextColor(185, 28, 28);
+        const typStr = (meal.typ || '').toUpperCase();
+        doc.text(typStr, L + 4.5, iy + 3.8);
+        const typW = doc.getTextWidth(typStr) + 2;
+
+        // Meal name
+        doc.setFontSize(8);
+        doc.setTextColor(18, 18, 18);
+        const nameStr = doc.splitTextToSize(meal.namn || '', CW - typW - 14);
+        doc.text(nameStr[0] || '', L + 4.5 + typW, iy + 3.8);
+
+        // kcal right
+        doc.setFontSize(7);
+        doc.setFont('helvetica', 'normal');
+        doc.setTextColor(130, 130, 130);
+        doc.text(`${meal.makros?.kcal || 0} kcal`, PW - R - 1, iy + 3.8, { align: 'right' });
+        iy += 5.5;
+
+        // Ingredients
+        doc.setFontSize(6.5);
+        doc.setTextColor(100, 100, 100);
+        doc.text(ingLines, L + 4.5, iy + 2.5);
+        iy += ingLines.length * 3.3;
+
+        // Macros
+        doc.setFontSize(6);
+        doc.text(`P: ${meal.makros?.protein || 0}g   K: ${meal.makros?.kolhydrater || 0}g   F: ${meal.makros?.fett || 0}g`, L + 4.5, iy + 2.5);
+        iy += 3.5;
+
+        // Recipe
+        if (receptLines.length) {
+          iy += 1.5;
+          doc.setDrawColor(185, 28, 28);
+          doc.setLineWidth(0.5);
+          doc.line(L + 5, iy, L + 5, iy + receptLines.length * 3.4);
+          doc.setFontSize(6.5);
+          doc.setTextColor(60, 60, 60);
+          doc.text(receptLines, L + 7.5, iy + 2.5);
+        }
+
+        y += boxH + 1.5;
+      }
+      y += 4;
     }
-    html += `</div>`;
-  });
 
-  html += `</body></html>`;
+    // Shopping list
+    if ((week.inköpslista || []).length) {
+      const cols = 2;
+      const half = Math.ceil(week.inköpslista.length / cols);
+      const shopH = 7 + half * 3.8 + 3;
+      need(shopH + 4);
+
+      doc.setFillColor(240, 250, 240);
+      doc.rect(L, y, CW, shopH, 'F');
+      doc.setDrawColor(160, 210, 160);
+      doc.setLineWidth(0.3);
+      doc.rect(L, y, CW, shopH, 'S');
+      doc.setTextColor(18, 18, 18);
+      doc.setFontSize(8);
+      doc.setFont('helvetica', 'bold');
+      doc.text(`INKÖPSLISTA — VECKA ${wi + 1}`, L + 3, y + 5);
+      y += 7;
+      doc.setFontSize(6.5);
+      doc.setFont('helvetica', 'normal');
+      doc.setTextColor(50, 50, 50);
+      week.inköpslista.forEach((item, idx) => {
+        const col = Math.floor(idx / half);
+        const row = idx % half;
+        doc.text(`• ${item}`, L + 3 + col * (CW / cols), y + row * 3.8 + 2.5);
+      });
+      y += half * 3.8 + 4;
+    }
+    y += 6;
+  }
+
+  const pdfBlob = doc.output('blob');
+  const file = new File([pdfBlob], 'kostschema.pdf', { type: 'application/pdf' });
   try {
-    const file = new File([html], 'kostschema.html', { type: 'text/html' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      await navigator.share({ files: [file], title: 'Kostschema' });
+      await navigator.share({ files: [file], title: `${memberName} — Kostschema` });
       return;
     }
   } catch(e) {
-    if (e && e.name === 'AbortError') return;
+    if (e?.name === 'AbortError') return;
   }
-  // Fallback för desktop
-  try {
-    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'kostschema.html';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(() => URL.revokeObjectURL(url), 2000);
-    showToast('Öppna kostschema.html i webbläsaren och välj Skriv ut → Spara som PDF');
-  } catch(e2) {
-    showToast('Kunde inte dela: ' + e2.message);
-  }
+  doc.save('kostschema.pdf');
 }
 
 function setKsWeek(w) {
@@ -14211,7 +14356,8 @@ async function generateAndStoreKostschema(intake) {
         dagar.push({ dag: dagNamn[d], måltider: r.måltider || [], dagsSumma: r.dagsSumma || { kcal: 0, protein: 0, kolhydrater: 0, fett: 0 } });
         if (isLast && r.inköpslista) shopList = r.inköpslista;
       }
-      const weekData = { kaloriMål: kcalBase, makroMål: { protein: 0, kolhydrater: 0, fett: 0 }, dagar, inköpslista: shopList };
+      const avgMakro = ['protein','kolhydrater','fett'].reduce((o, k) => { o[k] = Math.round(dagar.reduce((s, d) => s + (d.dagsSumma?.[k]||0), 0) / Math.max(1, dagar.length)); return o; }, {});
+      const weekData = { kaloriMål: kcalBase, makroMål: avgMakro, dagar, inköpslista: shopList };
       try { localStorage.setItem('lerums_ks_week_' + week, JSON.stringify(weekData)); } catch(_) {}
       try { await xhrPost(APPS_SCRIPT_URL, { action: 'saveKostschemaWeek', memberName: profile.name || '', week, data: weekData, koststil }); } catch(_) {}
     } catch(e) {
