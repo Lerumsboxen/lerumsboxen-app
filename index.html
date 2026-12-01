@@ -14026,59 +14026,63 @@ async function generateAndStoreKostschema(intake) {
     return tdee;
   })();
 
-  const makeWeekPrompt = (week) => `Du är en professionell kostplanerare. Generera ett kompakt kostschema för vecka ${week} av 4 för:
-Kön: ${gender}, Ålder: ${age} år, Vikt: ${weight} kg, Längd: ${height} cm
-Mål: ${goal}, Aktivitetsnivå: ${activity}, Kaloritak: ${kcalBase} kcal/dag
-Koststil: ${isVeg ? 'Vegetarisk (inget kött eller fisk)' : 'Allätare'}${allergies ? '\nAllergier/preferenser: ' + allergies : ''}
+  const dagNamn = ['Måndag','Tisdag','Onsdag','Torsdag','Fredag','Lördag','Söndag'];
+  const pInfo = `${gender}, ${age}år, ${weight}kg, ${height}cm, ${goal}, ${activity}, ${kcalBase}kcal/dag, ${isVeg?'vegetarisk':'allätare'}${allergies?', allergier: '+allergies:''}`;
 
-VIKTIGT: Svara med EXAKT en rad minifierad JSON (inga radbrytningar, inga indragningar, inga mellanslag utanför strängar). Mallen:
-{"kaloriMål":${kcalBase},"makroMål":{"protein":0,"kolhydrater":0,"fett":0},"dagar":[{"dag":"Måndag","måltider":[{"typ":"Frukost","namn":"...","ingredienser":["80g havregryn","200ml mjölk","50g bär"],"makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}},{"typ":"Mellanmål fm","namn":"...","ingredienser":["..."],"makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}},{"typ":"Lunch","namn":"...","ingredienser":["..."],"makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}},{"typ":"Mellanmål em","namn":"...","ingredienser":["..."],"makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}},{"typ":"Middag","namn":"...","ingredienser":["..."],"makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}}],"dagsSumma":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}}],"inköpslista":["..."]}
-Fyll i ALLA 7 dagar (Måndag–Söndag) på en enda rad. Max 4 ingredienser per måltid. Ingen text utanför JSON-objektet.`;
+  const make2DayPrompt = (d1, d2) =>
+    `Kostplanerare. Person: ${pInfo}.\nGenerera kostschema för EXAKT 2 dagar: ${d1} och ${d2}.\nSvara KUN med JSON (inga kodblock, ingen text utanför):\n{"dagar":[{"dag":"${d1}","måltider":[{"typ":"Frukost","namn":"...","ingredienser":["...","...","..."],"makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}},{"typ":"Mellanmål fm","namn":"...","ingredienser":["...","..."],"makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}},{"typ":"Lunch","namn":"...","ingredienser":["...","...","..."],"makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}},{"typ":"Mellanmål em","namn":"...","ingredienser":["...","..."],"makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}},{"typ":"Middag","namn":"...","ingredienser":["...","...","...","..."],"makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}}],"dagsSumma":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}},{"dag":"${d2}","måltider":[{"typ":"Frukost","namn":"...","ingredienser":["...","...","..."],"makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}},{"typ":"Mellanmål fm","namn":"...","ingredienser":["...","..."],"makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}},{"typ":"Lunch","namn":"...","ingredienser":["...","...","..."],"makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}},{"typ":"Mellanmål em","namn":"...","ingredienser":["...","..."],"makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}},{"typ":"Middag","namn":"...","ingredienser":["...","...","...","..."],"makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}}],"dagsSumma":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}}]}`;
+
+  const makeLastDayPrompt = (d) =>
+    `Kostplanerare. Person: ${pInfo}.\nGenerera kostschema för ${d} PLUS en inköpslista för hela veckans 7 dagar.\nSvara KUN med JSON:\n{"dagar":[{"dag":"${d}","måltider":[{"typ":"Frukost","namn":"...","ingredienser":["...","...","..."],"makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}},{"typ":"Mellanmål fm","namn":"...","ingredienser":["...","..."],"makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}},{"typ":"Lunch","namn":"...","ingredienser":["...","...","..."],"makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}},{"typ":"Mellanmål em","namn":"...","ingredienser":["...","..."],"makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}},{"typ":"Middag","namn":"...","ingredienser":["...","...","...","..."],"makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}}],"dagsSumma":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}}],"inköpslista":["...","...","..."]}`;
+
+  const callApi = async (prompt) => {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'x-api-key': apiKey, 'anthropic-version': '2023-06-01', 'content-type': 'application/json', 'anthropic-dangerous-direct-browser-access': 'true' },
+      body: JSON.stringify({ model: 'claude-haiku-5-5', max_tokens: 4096, messages: [{ role: 'user', content: prompt }] })
+    });
+    if (!resp.ok) {
+      let e = ''; try { const j = await resp.json(); e = j?.error?.message || JSON.stringify(j); } catch(_) {}
+      throw new Error('API ' + resp.status + (e ? ': ' + e : ''));
+    }
+    const result = await resp.json();
+    const stop = result?.stop_reason || '';
+    const text = result?.content?.[0]?.text || '';
+    if (stop === 'max_tokens') throw new Error('Svar avkortat (' + (result?.usage?.output_tokens||'?') + ' tokens)');
+    const m = text.match(/\{[\s\S]*\}/);
+    if (!m) throw new Error('Ingen JSON: ' + text.slice(0, 100));
+    try { return JSON.parse(m[0]); } catch(pe) { throw new Error('JSON: ' + pe.message); }
+  };
 
   for (let week = 1; week <= 4; week++) {
     const progEl = document.getElementById('ksGenProgress');
     const barEl  = document.getElementById('ksGenBar');
-    if (progEl) progEl.textContent = `Vecka ${week} av 4…`;
-    if (barEl)  barEl.style.width = ((week - 1) / 4 * 100) + '%';
-
+    const base = (week - 1) / 4 * 100;
     try {
-      const resp = await fetch('https://api.anthropic.com/v1/messages', {
-        method: 'POST',
-        headers: {
-          'x-api-key': apiKey,
-          'anthropic-version': '2023-06-01',
-          'content-type': 'application/json',
-          'anthropic-dangerous-direct-browser-access': 'true'
-        },
-        body: JSON.stringify({
-          model: 'claude-haiku-5-5',
-          max_tokens: 8192,
-          messages: [{ role: 'user', content: makeWeekPrompt(week) }]
-        })
-      });
-      if (!resp.ok) {
-        let errBody = '';
-        try { const j = await resp.json(); errBody = j?.error?.message || JSON.stringify(j); } catch(_) {}
-        throw new Error('API ' + resp.status + (errBody ? ': ' + errBody : ''));
-      }
-      const result = await resp.json();
-      const stopReason = result?.stop_reason || '';
-      const text = result?.content?.[0]?.text || '';
-      if (stopReason === 'max_tokens') throw new Error('Svar avkortat (max_tokens ' + (result?.usage?.output_tokens || '?') + ' tokens)');
-      const jsonMatch = text.match(/\{[\s\S]*\}/);
-      if (!jsonMatch) throw new Error('Ingen JSON i svar: ' + text.slice(0, 120));
-      let weekData;
-      try { weekData = JSON.parse(jsonMatch[0]); } catch(pe) { throw new Error('JSON-parse: ' + pe.message); }
+      if (progEl) progEl.textContent = `Vecka ${week} av 4 — Mån–Tis…`;
+      if (barEl)  barEl.style.width = base + '%';
+      const p1 = await callApi(make2DayPrompt(dagNamn[0], dagNamn[1]));
+
+      if (progEl) progEl.textContent = `Vecka ${week} av 4 — Ons–Tor…`;
+      if (barEl)  barEl.style.width = (base + 6) + '%';
+      const p2 = await callApi(make2DayPrompt(dagNamn[2], dagNamn[3]));
+
+      if (progEl) progEl.textContent = `Vecka ${week} av 4 — Fre–Lör…`;
+      if (barEl)  barEl.style.width = (base + 12) + '%';
+      const p3 = await callApi(make2DayPrompt(dagNamn[4], dagNamn[5]));
+
+      if (progEl) progEl.textContent = `Vecka ${week} av 4 — Sön + inköpslista…`;
+      if (barEl)  barEl.style.width = (base + 18) + '%';
+      const p4 = await callApi(makeLastDayPrompt(dagNamn[6]));
+
+      const weekData = {
+        kaloriMål: kcalBase,
+        makroMål: { protein: 0, kolhydrater: 0, fett: 0 },
+        dagar: [...(p1.dagar||[]), ...(p2.dagar||[]), ...(p3.dagar||[]), ...(p4.dagar||[])],
+        inköpslista: p4.inköpslista || []
+      };
       try { localStorage.setItem('lerums_ks_week_' + week, JSON.stringify(weekData)); } catch(_) {}
-      try {
-        await xhrPost(APPS_SCRIPT_URL, {
-          action: 'saveKostschemaWeek',
-          memberName: profile.name || '',
-          week,
-          data: weekData,
-          koststil
-        });
-      } catch(_) {}
+      try { await xhrPost(APPS_SCRIPT_URL, { action: 'saveKostschemaWeek', memberName: profile.name || '', week, data: weekData, koststil }); } catch(_) {}
     } catch(e) {
       const progEl2 = document.getElementById('ksGenProgress');
       if (progEl2) progEl2.innerHTML = '<span style="color:#f87171;">Fel vecka ' + week + ': ' + (e.message || e) + '</span><br><button onclick="localStorage.removeItem(\'lerums_kostschema_pending_intake\');renderKostschemaSection();" style="margin-top:0.75rem;background:var(--border);color:var(--text);font-family:\'Barlow Condensed\';font-weight:700;font-size:0.78rem;letter-spacing:0.1em;text-transform:uppercase;border:none;border-radius:4px;padding:0.4rem 1rem;cursor:pointer;">Fyll i uppgifter igen →</button>';
