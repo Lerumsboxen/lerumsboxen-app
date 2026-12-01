@@ -13958,19 +13958,27 @@ function renderKostschemaView(weeks) {
 
   const { kaloriMål = 0, makroMål = {}, dagar = [], inköpslista = [] } = weekData;
 
-  const dagarHtml = (dagar).map(dag => {
-    const måltider = (dag.måltider || []).map(m => `
+  const dagarHtml = (dagar).map((dag, di) => {
+    const måltider = (dag.måltider || []).map((m, mi) => {
+      const receptId = `recept_v${currentWeek}_d${di}_m${mi}`;
+      const receptHtml = m.recept
+        ? `<div style="font-size:0.75rem;color:var(--muted);line-height:1.6;margin-top:0.3rem;white-space:pre-line;">${m.recept}</div>`
+        : `<div id="${receptId}_wrap" style="margin-top:0.3rem;">
+            <button id="${receptId}_btn" onclick="loadRecept('${receptId}',${currentWeek},${di},${mi},${JSON.stringify(m.namn||'').replace(/'/g,"\\'")},'${(m.ingredienser||[]).join(', ').replace(/'/g,"\\'")}')" style="font-size:0.72rem;color:#34d399;background:transparent;border:none;cursor:pointer;padding:0;font-family:inherit;">▸ Visa recept</button>
+           </div>`;
+      return `
       <div style="border:1px solid var(--border);border-radius:6px;padding:0.75rem;margin-bottom:0.5rem;">
         <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:0.3rem;">
           <div style="font-family:'Barlow Condensed';font-weight:700;font-size:0.82rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--text);">${m.typ || ''} — ${m.namn || ''}</div>
           <div style="font-size:0.7rem;color:var(--muted);">${m.makros?.kcal || 0} kcal</div>
         </div>
         <div style="font-size:0.75rem;color:var(--muted);margin-bottom:0.3rem;">${(m.ingredienser || []).join(' • ')}</div>
-        ${m.recept ? `<details style="margin-top:0.3rem;"><summary style="font-size:0.72rem;color:#34d399;cursor:pointer;list-style:none;padding:0.1rem 0;">▸ Recept</summary><div style="font-size:0.75rem;color:var(--muted);line-height:1.6;margin-top:0.3rem;white-space:pre-line;">${m.recept}</div></details>` : ''}
+        ${receptHtml}
         <div style="display:flex;gap:0.5rem;margin-top:0.35rem;">
           ${['protein','kolhydrater','fett'].map(k => `<span style="font-size:0.65rem;color:var(--muted);background:var(--card2);padding:0.1rem 0.4rem;border-radius:3px;">${k.charAt(0).toUpperCase()+k.slice(1)}: ${m.makros?.[k] || 0}g</span>`).join('')}
         </div>
-      </div>`).join('');
+      </div>`;
+    }).join('');
     const sum = dag.dagsSumma || {};
     return `
       <div style="margin-bottom:1rem;">
@@ -13999,6 +14007,41 @@ function renderKostschemaView(weeks) {
       <button onclick="downloadKostschemaAsPdf()" style="background:#34d399;color:#111;font-family:'Barlow Condensed';font-weight:700;font-size:0.85rem;letter-spacing:0.1em;text-transform:uppercase;border:none;border-radius:5px;padding:0.6rem 1.5rem;cursor:pointer;">📄 Ladda ner PDF</button>
       <button onclick="if(confirm('Radera befintligt kostschema och skapa ett nytt?')){[1,2,3,4].forEach(w=>localStorage.removeItem('lerums_ks_week_'+w));localStorage.removeItem('lerums_kostschema_pending_intake');regenerateKostschema();}" style="background:transparent;color:var(--muted);font-family:'Barlow Condensed';font-weight:700;font-size:0.85rem;letter-spacing:0.1em;text-transform:uppercase;border:1px solid var(--border);border-radius:5px;padding:0.6rem 1.5rem;cursor:pointer;">↺ Generera nytt</button>
     </div>`;
+}
+
+async function loadRecept(receptId, week, di, mi, namn, ingredienser) {
+  const btn = document.getElementById(receptId + '_btn');
+  const wrap = document.getElementById(receptId + '_wrap');
+  if (!btn || !wrap) return;
+  btn.textContent = '⏳ Hämtar recept…';
+  btn.disabled = true;
+  const apiKey = localStorage.getItem('lerums_anthropic_key') || '';
+  if (!apiKey) { btn.textContent = '▸ Visa recept (saknar API-nyckel)'; btn.disabled = false; return; }
+  try {
+    const prompt = `Skriv ett enkelt matlagningsrecept för "${namn}" med ingredienser: ${ingredienser}.\nSvara med 4-6 numrerade steg på svenska, max 2 meningar per steg. Bara stegen, ingen inledning.`;
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'x-api-key': apiKey, 'anthropic-version': '2023-06-01', 'content-type': 'application/json', 'anthropic-dangerous-direct-browser-access': 'true' },
+      body: JSON.stringify({ model: 'claude-haiku-5-5', max_tokens: 512, messages: [{ role: 'user', content: prompt }] })
+    });
+    const result = await resp.json();
+    const textBlock = (result?.content || []).find(b => b.type === 'text');
+    const recept = textBlock?.text?.trim() || '';
+    if (!recept) throw new Error('Tomt svar');
+    // Spara i localStorage
+    try {
+      const ksKey = 'lerums_ks_week_' + week;
+      const ksData = JSON.parse(localStorage.getItem(ksKey) || '{}');
+      if (ksData.dagar?.[di]?.måltider?.[mi]) {
+        ksData.dagar[di].måltider[mi].recept = recept;
+        localStorage.setItem(ksKey, JSON.stringify(ksData));
+      }
+    } catch(_) {}
+    wrap.innerHTML = `<div style="font-size:0.75rem;color:var(--muted);line-height:1.6;margin-top:0.3rem;white-space:pre-line;">${recept}</div>`;
+  } catch(e) {
+    btn.textContent = '▸ Visa recept (försök igen)';
+    btn.disabled = false;
+  }
 }
 
 async function downloadKostschemaAsPdf() {
@@ -14126,7 +14169,7 @@ async function generateAndStoreKostschema(intake) {
   const pInfo = `${gender}, ${age}år, ${weight}kg, ${height}cm, ${goal}, ${activity}, ${kcalBase}kcal/dag, ${isVeg?'vegetarisk':'allätare'}${allergies?', allergier: '+allergies:''}`;
 
   const makeDayPrompt = (dag, addShopList) =>
-    `Kostplanerare. Person: ${pInfo}.\nGenerera kostschema för EXAKT 1 dag: ${dag}.${addShopList ? ' PLUS inköpslista för hela veckans 7 dagar.' : ''}\nVARIERA: Använd olika proteinkällor (kyckling, nötkött, fisk, räkor, ägg, baljväxter, tofu), kolhydratkällor (ris, pasta, quinoa, havregryn, potatis, bulgur, bröd) och kök (asiatiskt, medelhavs, nordiskt, mexikanskt). Undvik att repetera samma protein två dagar i rad.\nSvara KUN med JSON (inga kodblock):\n{"dag":"${dag}","måltider":[{"typ":"Frukost","namn":"...","ingredienser":["...","...","..."],"recept":"1. ...\n2. ...\n3. ...","makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}},{"typ":"Mellanmål fm","namn":"...","ingredienser":["...","..."],"recept":"1. ...\n2. ...","makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}},{"typ":"Lunch","namn":"...","ingredienser":["...","...","..."],"recept":"1. ...\n2. ...\n3. ...","makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}},{"typ":"Mellanmål em","namn":"...","ingredienser":["...","..."],"recept":"1. ...\n2. ...","makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}},{"typ":"Middag","namn":"...","ingredienser":["...","...","...","..."],"recept":"1. ...\n2. ...\n3. ...\n4. ...","makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}}],"dagsSumma":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}${addShopList ? ',"inköpslista":["...","...","..."]' : ''}}`;
+    `Kostplanerare. Person: ${pInfo}.\nGenerera kostschema för EXAKT 1 dag: ${dag}.${addShopList ? ' PLUS inköpslista för hela veckans 7 dagar.' : ''}\nVARIERA: Använd olika proteinkällor (kyckling, nötkött, fisk, räkor, ägg, baljväxter, tofu), kolhydratkällor (ris, pasta, quinoa, havregryn, potatis, bulgur, bröd) och kök (asiatiskt, medelhavs, nordiskt, mexikanskt). Undvik att repetera samma protein två dagar i rad.\nSvara KUN med JSON (inga kodblock):\n{"dag":"${dag}","måltider":[{"typ":"Frukost","namn":"...","ingredienser":["...","...","..."],"makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}},{"typ":"Mellanmål fm","namn":"...","ingredienser":["...","..."],"makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}},{"typ":"Lunch","namn":"...","ingredienser":["...","...","..."],"makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}},{"typ":"Mellanmål em","namn":"...","ingredienser":["...","..."],"makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}},{"typ":"Middag","namn":"...","ingredienser":["...","...","...","..."],"makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}}],"dagsSumma":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}${addShopList ? ',"inköpslista":["...","...","..."]' : ''}}`;
 
   const callApi = async (prompt) => {
     const resp = await fetch('https://api.anthropic.com/v1/messages', {
