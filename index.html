@@ -14074,7 +14074,11 @@ Inkludera ALLA 7 dagar (Måndag–Söndag) med 5 måltider per dag och verkliga 
           messages: [{ role: 'user', content: prompt }]
         })
       });
-      if (!resp.ok) throw new Error('API-fel ' + resp.status);
+      if (!resp.ok) {
+        let errBody = '';
+        try { const j = await resp.json(); errBody = j?.error?.message || JSON.stringify(j); } catch(_) {}
+        throw new Error('API ' + resp.status + (errBody ? ': ' + errBody : ''));
+      }
       const result = await resp.json();
       const text = result?.content?.[0]?.text || '';
       const jsonMatch = text.match(/\{[\s\S]*\}/);
