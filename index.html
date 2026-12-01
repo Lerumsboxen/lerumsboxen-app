@@ -10626,8 +10626,11 @@ function renderLeaderboard() {
   el.innerHTML = Object.entries(grouped).sort(([a],[b]) => a.localeCompare(b)).map(([name, entries]) => {
     // Sort: for strength sort by value desc, for wod just by date desc
     const sorted = [...entries].sort((a, b) => {
-      if (a._type === 'strength') return (parseFloat(b.topWeight)||0) - (parseFloat(a.topWeight)||0);
-      return (b.date||'').localeCompare(a.date||'');
+      const dd = (b.date||'').localeCompare(a.date||'');
+      if (dd !== 0) return dd;
+      const lastA = (a.memberName||'').trim().split(' ').pop() || '';
+      const lastB = (b.memberName||'').trim().split(' ').pop() || '';
+      return lastB.localeCompare(lastA, 'sv');
     });
     const ranks = ['gold','silver','bronze'];
     return `<div class="card" style="margin-bottom:0.75rem;padding:0.85rem 1rem;">
@@ -12655,7 +12658,13 @@ function renderActivityFeed() {
   const all = [
     ...wods.map(e => ({...e, _kind:'wod'})),
     ...strength.map(e => ({...e, _kind:'strength'}))
-  ].filter(e => e.date).sort((a, b) => (b.date||'').localeCompare(a.date||'')).slice(0, 40);
+  ].filter(e => e.date).sort((a, b) => {
+    const dd = (b.date||'').localeCompare(a.date||'');
+    if (dd !== 0) return dd;
+    const lastA = (a.memberName||'').trim().split(' ').pop() || '';
+    const lastB = (b.memberName||'').trim().split(' ').pop() || '';
+    return lastB.localeCompare(lastA, 'sv');
+  }).slice(0, 40);
 
   if (!all.length) {
     el.innerHTML = '<div style="text-align:center;color:var(--muted);padding:2rem;font-size:0.85rem;">No activity yet.<br>Share your results on the leaderboard!</div>';
