@@ -14093,19 +14093,23 @@ Inkludera EXAKT ${dagSlice.length} dag(ar): ${dagSlice.join(', ')}. Verkliga mä
     const barEl  = document.getElementById('ksGenBar');
 
     try {
-      if (progEl) progEl.textContent = `Vecka ${week} av 4 — dag 1–4…`;
+      if (progEl) progEl.textContent = `Vecka ${week} av 4 — dag 1–3…`;
       if (barEl)  barEl.style.width = ((week - 1) / 4 * 100) + '%';
-      const part1 = await callApi(makeDagPrompt(week, dagNamn.slice(0, 4), false));
+      const part1 = await callApi(makeDagPrompt(week, dagNamn.slice(0, 3), false));
 
-      if (progEl) progEl.textContent = `Vecka ${week} av 4 — dag 5–7…`;
-      if (barEl)  barEl.style.width = ((week - 1) / 4 * 100 + 12.5) + '%';
-      const part2 = await callApi(makeDagPrompt(week, dagNamn.slice(4, 7), true));
+      if (progEl) progEl.textContent = `Vecka ${week} av 4 — dag 4–6…`;
+      if (barEl)  barEl.style.width = ((week - 1) / 4 * 100 + 8) + '%';
+      const part2 = await callApi(makeDagPrompt(week, dagNamn.slice(3, 6), false));
+
+      if (progEl) progEl.textContent = `Vecka ${week} av 4 — dag 7 + inköpslista…`;
+      if (barEl)  barEl.style.width = ((week - 1) / 4 * 100 + 16) + '%';
+      const part3 = await callApi(makeDagPrompt(week, dagNamn.slice(6, 7), true));
 
       const weekData = {
         kaloriMål: part1.kaloriMål || kcalBase,
-        makroMål: part1.makroMål || part2.makroMål || { protein: 0, kolhydrater: 0, fett: 0 },
-        dagar: [...(part1.dagar || []), ...(part2.dagar || [])],
-        inköpslista: part2.inköpslista || []
+        makroMål: part1.makroMål || { protein: 0, kolhydrater: 0, fett: 0 },
+        dagar: [...(part1.dagar || []), ...(part2.dagar || []), ...(part3.dagar || [])],
+        inköpslista: part3.inköpslista || []
       };
 
       try { localStorage.setItem('lerums_ks_week_' + week, JSON.stringify(weekData)); } catch(_) {}
