@@ -14001,7 +14001,7 @@ function renderKostschemaView(weeks) {
     </div>`;
 }
 
-function downloadKostschemaAsPdf() {
+async function downloadKostschemaAsPdf() {
   const weeks = [];
   for (let i = 1; i <= 4; i++) {
     try { const d = localStorage.getItem('lerums_ks_week_' + i); weeks.push(d ? JSON.parse(d) : null); } catch(_) { weeks.push(null); }
@@ -14068,6 +14068,16 @@ ${m.recept ? `<div class="recept">${esc(m.recept)}</div>` : ''}
 
   html += `</body></html>`;
   try {
+    const file = new File([html], 'kostschema.html', { type: 'text/html' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: 'Kostschema' });
+      return;
+    }
+  } catch(e) {
+    if (e && e.name === 'AbortError') return;
+  }
+  // Fallback för desktop
+  try {
     const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -14077,9 +14087,9 @@ ${m.recept ? `<div class="recept">${esc(m.recept)}</div>` : ''}
     a.click();
     document.body.removeChild(a);
     setTimeout(() => URL.revokeObjectURL(url), 2000);
-    showToast('Filen laddades ner — öppna den i en webbläsare och välj Skriv ut → Spara som PDF');
-  } catch(e) {
-    showToast('Kunde inte ladda ner: ' + e.message);
+    showToast('Öppna kostschema.html i webbläsaren och välj Skriv ut → Spara som PDF');
+  } catch(e2) {
+    showToast('Kunde inte dela: ' + e2.message);
   }
 }
 
