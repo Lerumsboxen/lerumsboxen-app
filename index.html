@@ -14189,7 +14189,10 @@ async function generateAndStoreKostschema(intake) {
     const m = text.match(/\{[\s\S]*\}/);
     if (!m) throw new Error('Ingen JSON (stop=' + stop + ' blocks=' + (result?.content||[]).map(b=>b.type).join(',') + ' tokens=' + (result?.usage?.output_tokens||'?') + '): ' + text.slice(0, 150));
     // Sanitera bort literala radbrytningar inuti JSON-strängar (ogiltigt JSON)
-    const jsonStr = m[0].replace(/\r?\n/g, ' ').replace(/\t/g, ' ');
+    const jsonStr = m[0]
+      .replace(/\r?\n/g, ' ')
+      .replace(/\t/g, ' ')
+      .replace(/,(\s*[}\]])/g, '$1');
     try { return JSON.parse(jsonStr); } catch(pe) { throw new Error('JSON: ' + pe.message); }
   };
 
