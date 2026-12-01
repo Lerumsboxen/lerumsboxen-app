@@ -14093,7 +14093,7 @@ Inkludera ALLA 7 dagar (Måndag–Söndag) med 5 måltider per dag och verkliga 
       } catch(_) {}
     } catch(e) {
       const progEl2 = document.getElementById('ksGenProgress');
-      if (progEl2) progEl2.innerHTML = '<span style="color:#f87171;">Fel vecka ' + week + ': ' + (e.message || e) + '</span>';
+      if (progEl2) progEl2.innerHTML = '<span style="color:#f87171;">Fel vecka ' + week + ': ' + (e.message || e) + '</span><br><button onclick="localStorage.removeItem(\'lerums_kostschema_pending_intake\');renderKostschemaSection();" style="margin-top:0.75rem;background:var(--border);color:var(--text);font-family:\'Barlow Condensed\';font-weight:700;font-size:0.78rem;letter-spacing:0.1em;text-transform:uppercase;border:none;border-radius:4px;padding:0.4rem 1rem;cursor:pointer;">Fyll i uppgifter igen →</button>';
       showToast('Fel vid generering av vecka ' + week + ': ' + e.message);
       return;
     }
