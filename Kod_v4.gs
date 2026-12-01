@@ -595,6 +595,24 @@ function doPost(e) {
     return json(saveStripeConfig_(data));
   }
 
+  if (action === "saveKostschemaWeek") {
+    var ss3 = SpreadsheetApp.getActiveSpreadsheet();
+    var ksDataSheet = ss3.getSheetByName('KostschemaData');
+    if (!ksDataSheet) {
+      ksDataSheet = ss3.insertSheet('KostschemaData');
+      ksDataSheet.appendRow(['memberName','week','koststil','savedAt','data']);
+    }
+    var ksNow2 = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm');
+    ksDataSheet.appendRow([
+      (data.memberName || '').toString().trim(),
+      data.week || '',
+      (data.koststil || 'standard').toString(),
+      ksNow2,
+      JSON.stringify(data.data || {})
+    ]);
+    return json({ status: 'ok' });
+  }
+
   if (action === "createCheckoutSession") {
     return json(createCheckoutSession_(data));
   }
@@ -1010,6 +1028,10 @@ function saveStripeConfig_(data) {
   if (data.priceIndividualStrength)   setConfigValue_(cfg, cfgVals, 'stripe_price_individualstrength',   data.priceIndividualStrength);
   if (data.priceIndividualAccessory)  setConfigValue_(cfg, cfgVals, 'stripe_price_individualaccessory',  data.priceIndividualAccessory);
   if (data.priceIndividualFunctional) setConfigValue_(cfg, cfgVals, 'stripe_price_individualfunctional', data.priceIndividualFunctional);
+  if (data.priceKostschemaMonthly)    setConfigValue_(cfg, cfgVals, 'stripe_price_kostschema_monthly',       data.priceKostschemaMonthly);
+  if (data.priceKostschemaQuarterly)  setConfigValue_(cfg, cfgVals, 'stripe_price_kostschema_quarterly',     data.priceKostschemaQuarterly);
+  if (data.priceKostschemaVegMonthly) setConfigValue_(cfg, cfgVals, 'stripe_price_kostschema_veg_monthly',   data.priceKostschemaVegMonthly);
+  if (data.priceKostschemaVegQuarterly) setConfigValue_(cfg, cfgVals, 'stripe_price_kostschema_veg_quarterly', data.priceKostschemaVegQuarterly);
   if (data.webhookSecret !== undefined) setConfigValue_(cfg, cfgVals, 'stripe_webhook_secret', data.webhookSecret);
   return { status: 'ok' };
 }
@@ -1032,7 +1054,11 @@ function createCheckoutSession_(data) {
     mobility:               'stripe_price_mobility',
     individualstrength:     'stripe_price_individualstrength',
     individualaccessory:    'stripe_price_individualaccessory',
-    individualfunctional:   'stripe_price_individualfunctional'
+    individualfunctional:   'stripe_price_individualfunctional',
+    kostschema_monthly:     'stripe_price_kostschema_monthly',
+    kostschema_quarterly:   'stripe_price_kostschema_quarterly',
+    kostschema_veg_monthly: 'stripe_price_kostschema_veg_monthly',
+    kostschema_veg_quarterly:'stripe_price_kostschema_veg_quarterly'
   };
   var priceKey = priceMap[product];
   if (!priceKey) return { error: 'Okänd produkt: ' + product };
@@ -1046,7 +1072,10 @@ function createCheckoutSession_(data) {
   var cancelUrl   = (data.cancelUrl   || '').toString();
 
   var individualPrograms = ['individualstrength', 'individualaccessory', 'individualfunctional'];
-  var isSubscription = (product === 'rehab' || product === 'mobility' || individualPrograms.indexOf(product) >= 0);
+  var kostschemaProducts = ['kostschema_monthly','kostschema_quarterly','kostschema_veg_monthly','kostschema_veg_quarterly'];
+  var isSubscription = (product === 'rehab' || product === 'mobility'
+    || individualPrograms.indexOf(product) >= 0
+    || kostschemaProducts.indexOf(product) >= 0);
 
   var params = {
     'mode': isSubscription ? 'subscription' : 'payment',
@@ -1068,6 +1097,19 @@ function createCheckoutSession_(data) {
       }
     });
     // Also set subscription_data metadata so renewals have member info
+    params['subscription_data[metadata][memberName]']  = memberName;
+    params['subscription_data[metadata][memberEmail]'] = memberEmail;
+    params['subscription_data[metadata][product]']     = product;
+  }
+
+  // Pass intake form data as metadata for kostschema products
+  if (kostschemaProducts.indexOf(product) >= 0) {
+    var ksFields = ['ksGender','ksAge','ksWeight','ksHeight','ksGoal','ksActivity','ksAllergies','ksKoststil'];
+    ksFields.forEach(function(f) {
+      if (data[f] !== undefined && data[f] !== null && data[f] !== '') {
+        params['metadata[' + f + ']'] = String(data[f]).substring(0, 500);
+      }
+    });
     params['subscription_data[metadata][memberName]']  = memberName;
     params['subscription_data[metadata][memberEmail]'] = memberEmail;
     params['subscription_data[metadata][product]']     = product;
@@ -1124,6 +1166,7 @@ function verifyStripePayment_(data) {
     var memberEmail = (meta.memberEmail || data.memberEmail || '').toString().toLowerCase().trim();
 
     var individualPrograms_ = ['individualstrength', 'individualaccessory', 'individualfunctional'];
+    var kostschemaProducts_ = ['kostschema_monthly','kostschema_quarterly','kostschema_veg_monthly','kostschema_veg_quarterly'];
     // ── Individual Programs: store request + send email, don't modify Members ──
     if (individualPrograms_.indexOf(product) >= 0) {
       var reqSheet = ss2.getSheetByName('ProgramRequests');
@@ -1218,6 +1261,30 @@ function verifyStripePayment_(data) {
       colIndex = 9;  colValue = '2dwl';
     } else if (product === 'mobility') {
       colIndex = 14; colValue = 'mobility';
+    } else if (kostschemaProducts_.indexOf(product) >= 0) {
+      // Kostschema: store in KostschemaAccess sheet
+      var ksSheet = ss2.getSheetByName('KostschemaAccess');
+      if (!ksSheet) {
+        ksSheet = ss2.insertSheet('KostschemaAccess');
+        ksSheet.appendRow(['memberName','memberEmail','product','koststil','gender','age','weight','height','goal','activity','allergies','purchasedAt','sessionId']);
+      }
+      var ksNow = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm');
+      ksSheet.appendRow([
+        memberName, memberEmail, product,
+        meta.ksKoststil || '', meta.ksGender || '', meta.ksAge || '',
+        meta.ksWeight || '', meta.ksHeight || '', meta.ksGoal || '',
+        meta.ksActivity || '', meta.ksAllergies || '',
+        ksNow, sessionId
+      ]);
+      return {
+        status: 'ok', product: product, memberName: memberName,
+        intake: {
+          gender: meta.ksGender || '', age: meta.ksAge || '',
+          weight: meta.ksWeight || '', height: meta.ksHeight || '',
+          goal: meta.ksGoal || '', activity: meta.ksActivity || '',
+          allergies: meta.ksAllergies || '', koststil: meta.ksKoststil || 'standard'
+        }
+      };
     } else {
       return { error: 'Okänd produkt: ' + product };
     }

@@ -2388,6 +2388,23 @@ function json(obj) {
         <label>Price ID — Individual Functional Fitness (1 200 kr / 8v)</label>
         <input type="text" id="stripePriceIndividualFunctional" placeholder="price_…" autocomplete="off" style="font-family:monospace;font-size:0.82rem;">
       </div>
+      <div style="font-family:'Barlow Condensed';font-weight:700;font-size:0.72rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin:0.9rem 0 0.4rem;">Kostschema</div>
+      <div class="form-group" style="margin-bottom:0.65rem;">
+        <label>Price ID — Kostschema månadsvis (200 kr/mån)</label>
+        <input type="text" id="stripePriceKostschemaMonthly" placeholder="price_…" autocomplete="off" style="font-family:monospace;font-size:0.82rem;">
+      </div>
+      <div class="form-group" style="margin-bottom:0.65rem;">
+        <label>Price ID — Kostschema 3 månader (500 kr)</label>
+        <input type="text" id="stripePriceKostschemaQuarterly" placeholder="price_…" autocomplete="off" style="font-family:monospace;font-size:0.82rem;">
+      </div>
+      <div class="form-group" style="margin-bottom:0.65rem;">
+        <label>Price ID — Kostschema Vegetariskt månadsvis (200 kr/mån)</label>
+        <input type="text" id="stripePriceKostschemaVegMonthly" placeholder="price_…" autocomplete="off" style="font-family:monospace;font-size:0.82rem;">
+      </div>
+      <div class="form-group" style="margin-bottom:0.65rem;">
+        <label>Price ID — Kostschema Vegetariskt 3 månader (500 kr)</label>
+        <input type="text" id="stripePriceKostschemaVegQuarterly" placeholder="price_…" autocomplete="off" style="font-family:monospace;font-size:0.82rem;">
+      </div>
       <div style="font-family:'Barlow Condensed';font-weight:700;font-size:0.72rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin:0.9rem 0 0.4rem;">Stripe Webhook (förnyelser)</div>
       <div class="form-group" style="margin-bottom:0.5rem;">
         <label>Webhook Secret (välj ett eget ord/fras)</label>
@@ -2552,6 +2569,72 @@ function json(obj) {
     <button class="sheet-btn" onclick="closeMoreSheet();selectDashSection('badges')"><svg class="sheet-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg><span class="sheet-btn-label">Badges</span></button>
     <div></div>
     <button class="sheet-btn" onclick="closeMoreSheet();selectDashSection('shop')"><svg class="sheet-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><span class="sheet-btn-label">Shop</span></button>
+    <button class="sheet-btn" onclick="closeMoreSheet();selectDashSection('kostschema')"><svg class="sheet-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2h18v6l-3 3-3-3H9L6 8 3 8V2z"/><path d="M3 8v14h18V8"/><path d="M9 12h6"/><path d="M9 16h6"/></svg><span class="sheet-btn-label">Kostschema</span></button>
+  </div>
+</div>
+
+<!-- KOSTSCHEMA INTAKE MODAL -->
+<div class="modal-overlay" id="kostschemaIntakeModal" style="display:none;" onclick="closeKostschemaIntakeModal(event)">
+  <div class="modal" style="max-width:520px;padding:1.25rem 1.25rem 1.5rem;">
+    <div class="modal-title" id="kostschemaIntakeTitle" style="color:#34d399;">
+      KOSTSCHEMA
+      <button class="close-btn" onclick="document.getElementById('kostschemaIntakeModal').style.display='none'">✕</button>
+    </div>
+    <div style="font-size:0.8rem;color:var(--muted);line-height:1.5;margin-bottom:1rem;">Fyll i dina uppgifter så genererar AI ett personaliserat kostschema med recept och inköpslista för varje vecka.</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.6rem;margin-bottom:0.6rem;">
+      <div class="form-group" style="margin:0;">
+        <label>Kön</label>
+        <select id="ksGender">
+          <option value="man">Man</option>
+          <option value="kvinna">Kvinna</option>
+          <option value="annat">Annat</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin:0;">
+        <label>Ålder</label>
+        <input type="number" id="ksAge" placeholder="30" min="15" max="80">
+      </div>
+      <div class="form-group" style="margin:0;">
+        <label>Vikt (kg)</label>
+        <input type="number" id="ksWeight" placeholder="75" min="40" max="200">
+      </div>
+      <div class="form-group" style="margin:0;">
+        <label>Längd (cm)</label>
+        <input type="number" id="ksHeight" placeholder="175" min="140" max="220">
+      </div>
+    </div>
+    <div class="form-group" style="margin-bottom:0.6rem;">
+      <label>Mål</label>
+      <select id="ksGoal">
+        <option value="muskeltillväxt">Muskeltillväxt</option>
+        <option value="viktnedgång">Viktnedgång</option>
+        <option value="bibehåll">Bibehåll vikt</option>
+        <option value="prestation">Prestation / kondition</option>
+        <option value="hälsa">Generell hälsa</option>
+      </select>
+    </div>
+    <div class="form-group" style="margin-bottom:0.6rem;">
+      <label>Aktivitetsnivå</label>
+      <select id="ksActivity">
+        <option value="låg">Låg (1–2 träningar/vecka)</option>
+        <option value="medel" selected>Medel (3–4 träningar/vecka)</option>
+        <option value="hög">Hög (5–6 träningar/vecka)</option>
+        <option value="mycket hög">Mycket hög (dagligen)</option>
+      </select>
+    </div>
+    <div class="form-group" style="margin-bottom:0.6rem;">
+      <label>Allergier / matpreferenser <span style="color:var(--muted);font-weight:400;">(valfritt)</span></label>
+      <textarea id="ksAllergies" rows="2" placeholder="t.ex. glutenintolerans, nötallergi, gillar inte fisk…"></textarea>
+    </div>
+    <div class="form-group" style="margin-bottom:1rem;">
+      <label>Prenumeration</label>
+      <select id="ksPlan">
+        <option value="monthly">Månadsvis — 200 kr/mån</option>
+        <option value="quarterly">3 månader — 500 kr</option>
+      </select>
+    </div>
+    <div id="ksIntakeStatus" style="margin-bottom:0.5rem;font-size:0.78rem;color:#f87171;min-height:1em;"></div>
+    <button id="ksIntakeSubmitBtn" onclick="submitKostschemaIntake()" style="width:100%;background:#34d399;color:#000;font-family:'Barlow Condensed';font-weight:700;font-size:0.95rem;letter-spacing:0.1em;text-transform:uppercase;border:none;border-radius:4px;padding:0.65rem 1rem;cursor:pointer;">Betala →</button>
   </div>
 </div>
 
@@ -3325,6 +3408,14 @@ const DASH_SECTIONS = {
       <div class="section-title" style="margin:0;">Shop</div>
     </div>
     <div id="dash-shop"></div>`
+  },
+  kostschema: {
+    render: () => { renderKostschemaSection(); },
+    build: () => `
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;">
+      <div class="section-title" style="margin:0;">Kostschema</div>
+    </div>
+    <div id="dash-kostschema"></div>`
   },
   home: {
     render: () => { renderHomeLanding(); },
@@ -13393,6 +13484,26 @@ function renderShopSection() {
       duration: 'Månadsabonnemang • 40 kr/mån',
       active: hasMobilityAccess(),
       color: '#a78bfa'
+    },
+    {
+      id: 'kostschema_standard',
+      name: 'Kostschema',
+      emoji: '🥗',
+      desc: 'Personaliserat kostschema för en hel månad — frukost, lunch, middag och mellanmål för varje dag med recept och inköpslista per vecka. Byggt kring ditt mål, din vikt och dina preferenser. Genereras av AI direkt i appen och förnyas månadsvis.',
+      price: 'från 200 kr/mån',
+      duration: 'Månadsabonnemang eller 3 månader',
+      active: hasKostschemaAccess(),
+      color: '#34d399'
+    },
+    {
+      id: 'kostschema_veg',
+      name: 'Kostschema Vegetariskt',
+      emoji: '🌱',
+      desc: 'Samma personaliserade kostkoncept — helt växtbaserat. Protein, kalorier och makros beräknade specifikt för din kropp och ditt mål, utan kött eller fisk. Inkluderar recept och veckovis inköpslista. Genereras av AI och förnyas månadsvis.',
+      price: 'från 200 kr/mån',
+      duration: 'Månadsabonnemang eller 3 månader',
+      active: hasKostschemaAccess(),
+      color: '#4ade80'
     }
   ];
 
@@ -13455,6 +13566,10 @@ async function startStripeCheckout(product, evt) {
   }
   if (product === 'individualstrength' || product === 'individualaccessory' || product === 'individualfunctional') {
     openIPIntakeModal(product);
+    return;
+  }
+  if (product === 'kostschema_standard' || product === 'kostschema_veg') {
+    openKostschemaIntakeModal(product === 'kostschema_veg' ? 'veg' : 'standard');
     return;
   }
   const btn = evt && evt.currentTarget ? evt.currentTarget : (evt && evt.target ? evt.target : null);
@@ -13563,10 +13678,20 @@ async function handleStripeSuccess(sessionId, product) {
         if (!names.includes(profile.name)) { names.push(profile.name); localStorage.setItem('lerums_mobility_members', JSON.stringify(names)); }
       } catch(_) {}
     }
-    const labels = { lbwl: 'Weightlifting 3×/vecka', '2dwl': 'Weightlifting 2×/vecka', rehab: 'Rehab', mobility: 'Mobility', individualstrength: 'Individual Strength', individualaccessory: 'Individual Successories', individualfunctional: 'Individual Functional Fitness' };
+    const labels = { lbwl: 'Weightlifting 3×/vecka', '2dwl': 'Weightlifting 2×/vecka', rehab: 'Rehab', mobility: 'Mobility', individualstrength: 'Individual Strength', individualaccessory: 'Individual Successories', individualfunctional: 'Individual Functional Fitness', kostschema_monthly: 'Kostschema', kostschema_quarterly: 'Kostschema', kostschema_veg_monthly: 'Kostschema Vegetariskt', kostschema_veg_quarterly: 'Kostschema Vegetariskt' };
     if (confirmedProduct === 'individualstrength' || confirmedProduct === 'individualaccessory' || confirmedProduct === 'individualfunctional') {
       showToast('✓ Betalning bekräftad! Ditt program läggs upp i appen inom kort.');
       setTimeout(() => selectDashSection('shop'), 600);
+      return;
+    }
+    if (['kostschema_monthly','kostschema_quarterly','kostschema_veg_monthly','kostschema_veg_quarterly'].includes(confirmedProduct)) {
+      window._kostschemaAccess = 'granted';
+      try {
+        const names = JSON.parse(localStorage.getItem('lerums_kostschema_members') || '[]');
+        if (!names.includes(profile.name)) { names.push(profile.name); localStorage.setItem('lerums_kostschema_members', JSON.stringify(names)); }
+      } catch(_) {}
+      showToast('✓ Betalning bekräftad! Genererar ditt kostschema…');
+      setTimeout(() => selectDashSection('kostschema'), 600);
       return;
     }
     showToast('✓ Betalning bekräftad! ' + (labels[confirmedProduct] || '') + ' är nu aktivt.');
@@ -13609,6 +13734,10 @@ async function saveStripeConfig() {
   const indivStrength   = (document.getElementById('stripePriceIndividualStrength')?.value   || '').trim();
   const indivAccessory  = (document.getElementById('stripePriceIndividualAccessory')?.value  || '').trim();
   const indivFunctional = (document.getElementById('stripePriceIndividualFunctional')?.value || '').trim();
+  const ksMonthly       = (document.getElementById('stripePriceKostschemaMonthly')?.value || '').trim();
+  const ksQuarterly     = (document.getElementById('stripePriceKostschemaQuarterly')?.value || '').trim();
+  const ksVegMonthly    = (document.getElementById('stripePriceKostschemaVegMonthly')?.value || '').trim();
+  const ksVegQuarterly  = (document.getElementById('stripePriceKostschemaVegQuarterly')?.value || '').trim();
   const webhookSecret   = (document.getElementById('stripeWebhookSecret')?.value || '').trim();
   const statusEl = document.getElementById('stripeConfigStatus');
   if (statusEl) { statusEl.textContent = 'Sparar…'; statusEl.style.color = 'var(--muted)'; }
@@ -13623,6 +13752,10 @@ async function saveStripeConfig() {
       priceIndividualStrength:   indivStrength,
       priceIndividualAccessory:  indivAccessory,
       priceIndividualFunctional: indivFunctional,
+      priceKostschemaMonthly:    ksMonthly,
+      priceKostschemaQuarterly:  ksQuarterly,
+      priceKostschemaVegMonthly: ksVegMonthly,
+      priceKostschemaVegQuarterly: ksVegQuarterly,
       webhookSecret
     });
     if (data.status === 'ok') {
@@ -13648,6 +13781,325 @@ async function saveSlidesConfig() {
   } catch(e) {
     if (statusEl) { statusEl.textContent = 'Fel: ' + e.message; statusEl.style.color = '#f87171'; }
   }
+}
+
+// ===== KOSTSCHEMA =====
+
+function hasKostschemaAccess() {
+  if (window._kostschemaAccess === 'granted') return true;
+  try {
+    const names = JSON.parse(localStorage.getItem('lerums_kostschema_members') || '[]');
+    if (profile && profile.name && names.includes(profile.name)) return true;
+  } catch(_) {}
+  return false;
+}
+
+function openKostschemaIntakeModal(koststil) {
+  const m = document.getElementById('kostschemaIntakeModal');
+  if (!m) return;
+  window._ksKoststil = koststil || 'standard';
+  const titleEl = document.getElementById('kostschemaIntakeTitle');
+  const isVeg = koststil === 'veg';
+  if (titleEl) {
+    titleEl.style.color = isVeg ? '#4ade80' : '#34d399';
+    titleEl.childNodes[0].textContent = (isVeg ? 'KOSTSCHEMA VEGETARISKT' : 'KOSTSCHEMA') + ' ';
+  }
+  document.getElementById('ksIntakeStatus').textContent = '';
+  const btn = document.getElementById('ksIntakeSubmitBtn');
+  btn.disabled = false; btn.textContent = 'Betala →';
+  btn.style.background = isVeg ? '#4ade80' : '#34d399';
+  m.style.display = 'flex';
+}
+
+function closeKostschemaIntakeModal(e) {
+  if (!e || e.target === e.currentTarget) {
+    document.getElementById('kostschemaIntakeModal').style.display = 'none';
+  }
+}
+
+async function submitKostschemaIntake() {
+  const gender   = document.getElementById('ksGender').value;
+  const age      = (document.getElementById('ksAge').value || '').trim();
+  const weight   = (document.getElementById('ksWeight').value || '').trim();
+  const height   = (document.getElementById('ksHeight').value || '').trim();
+  const goal     = document.getElementById('ksGoal').value;
+  const activity = document.getElementById('ksActivity').value;
+  const allergies = (document.getElementById('ksAllergies').value || '').trim();
+  const plan     = document.getElementById('ksPlan').value;
+  const koststil = window._ksKoststil || 'standard';
+  const statusEl = document.getElementById('ksIntakeStatus');
+  const btn      = document.getElementById('ksIntakeSubmitBtn');
+
+  if (!age || !weight || !height) {
+    statusEl.textContent = 'Fyll i ålder, vikt och längd.';
+    return;
+  }
+
+  const product = koststil === 'veg'
+    ? (plan === 'quarterly' ? 'kostschema_veg_quarterly' : 'kostschema_veg_monthly')
+    : (plan === 'quarterly' ? 'kostschema_quarterly'     : 'kostschema_monthly');
+
+  const price = (plan === 'quarterly') ? '500 kr' : '200 kr/mån';
+  btn.disabled = true; btn.textContent = '…';
+  statusEl.textContent = '';
+
+  const intake = { gender, age, weight, height, goal, activity, allergies, koststil };
+  try {
+    localStorage.setItem('lerums_kostschema_pending_intake', JSON.stringify(intake));
+  } catch(_) {}
+
+  try {
+    const base = window.location.origin + window.location.pathname;
+    const successUrl = base + '?payment=success&session_id={CHECKOUT_SESSION_ID}&product=' + product;
+    const cancelUrl  = base + '?payment=cancel';
+    const data = await xhrPost(APPS_SCRIPT_URL, {
+      action: 'createCheckoutSession',
+      product,
+      memberName:  profile.name,
+      memberEmail: profile.email || '',
+      successUrl, cancelUrl,
+      ksGender: gender, ksAge: age, ksWeight: weight, ksHeight: height,
+      ksGoal: goal, ksActivity: activity, ksAllergies: allergies, ksKoststil: koststil
+    });
+    if (data.error) throw new Error(data.error);
+    if (data.url) window.location.href = data.url;
+  } catch(e) {
+    btn.disabled = false; btn.textContent = 'Betala ' + price + ' →';
+    statusEl.textContent = 'Fel: ' + (e.message || 'Kunde inte starta betalning');
+  }
+}
+
+function renderKostschemaSection() {
+  const el = document.getElementById('dash-kostschema');
+  if (!el) return;
+
+  const hasAccess = hasKostschemaAccess();
+  if (!hasAccess) {
+    el.innerHTML = `
+      <div class="card" style="text-align:center;padding:2rem 1.25rem;">
+        <div style="font-size:2.5rem;margin-bottom:0.75rem;">🥗</div>
+        <div style="font-family:'Bebas Neue';font-size:1.4rem;letter-spacing:0.06em;color:var(--text);margin-bottom:0.5rem;">KOSTSCHEMA</div>
+        <div style="font-size:0.82rem;color:var(--muted);line-height:1.6;margin-bottom:1.25rem;">Personaliserat kostschema för en hel månad med recept och inköpslista. Genereras av AI baserat på dina mål och förutsättningar.</div>
+        <button onclick="closeMoreSheet();selectDashSection('shop')" style="background:#34d399;color:#000;font-family:'Barlow Condensed';font-weight:700;font-size:0.85rem;letter-spacing:0.1em;text-transform:uppercase;border:none;border-radius:4px;padding:0.55rem 1.25rem;cursor:pointer;">Se prenumerationsalternativ →</button>
+      </div>`;
+    return;
+  }
+
+  // Load stored plan
+  const weeks = [];
+  for (let w = 1; w <= 4; w++) {
+    try {
+      const data = localStorage.getItem('lerums_ks_week_' + w);
+      weeks.push(data ? JSON.parse(data) : null);
+    } catch(_) { weeks.push(null); }
+  }
+
+  const hasAnyWeek = weeks.some(w => w !== null);
+  const pendingIntake = (() => { try { return JSON.parse(localStorage.getItem('lerums_kostschema_pending_intake') || 'null'); } catch(_) { return null; } })();
+
+  if (!hasAnyWeek && pendingIntake) {
+    el.innerHTML = `
+      <div class="card" style="text-align:center;padding:2rem 1.25rem;" id="ksGeneratingCard">
+        <div style="font-size:2rem;margin-bottom:0.75rem;">⚡</div>
+        <div style="font-family:'Bebas Neue';font-size:1.3rem;letter-spacing:0.06em;color:#34d399;margin-bottom:0.5rem;">GENERERAR DITT KOSTSCHEMA</div>
+        <div style="font-size:0.82rem;color:var(--muted);line-height:1.6;margin-bottom:1rem;">AI skapar ett personaliserat kostupplägg med recept och inköpslista för 4 veckor. Det tar ungefär 1–2 minuter.</div>
+        <div id="ksGenProgress" style="font-size:0.78rem;color:var(--muted);">Vecka 1 av 4…</div>
+        <div style="margin-top:0.75rem;height:4px;background:var(--border);border-radius:2px;overflow:hidden;">
+          <div id="ksGenBar" style="height:100%;background:#34d399;width:0%;transition:width 0.4s;border-radius:2px;"></div>
+        </div>
+      </div>`;
+    generateAndStoreKostschema(pendingIntake);
+    return;
+  }
+
+  if (!hasAnyWeek) {
+    el.innerHTML = `
+      <div class="card" style="text-align:center;padding:2rem 1.25rem;">
+        <div style="font-size:2rem;margin-bottom:0.75rem;">📋</div>
+        <div style="font-family:'Bebas Neue';font-size:1.2rem;letter-spacing:0.06em;color:var(--text);margin-bottom:0.5rem;">INGET KOSTSCHEMA HITTAT</div>
+        <div style="font-size:0.82rem;color:var(--muted);line-height:1.6;margin-bottom:1rem;">Ditt kostschema har inte genererats ännu eller är borttaget från den här enheten.</div>
+        <button onclick="regenerateKostschema()" style="background:var(--border);color:var(--text);font-family:'Barlow Condensed';font-weight:700;font-size:0.82rem;letter-spacing:0.1em;text-transform:uppercase;border:none;border-radius:4px;padding:0.5rem 1rem;cursor:pointer;">Generera nytt kostschema →</button>
+      </div>`;
+    return;
+  }
+
+  renderKostschemaView(weeks);
+}
+
+function renderKostschemaView(weeks) {
+  const el = document.getElementById('dash-kostschema');
+  if (!el) return;
+
+  const dayOrder = ['Måndag','Tisdag','Onsdag','Torsdag','Fredag','Lördag','Söndag'];
+  const mealOrder = ['Frukost','Mellanmål fm','Lunch','Mellanmål em','Middag'];
+
+  let currentWeek = (() => { try { return parseInt(localStorage.getItem('lerums_ks_active_week') || '1'); } catch(_) { return 1; } })();
+  if (currentWeek < 1 || currentWeek > 4) currentWeek = 1;
+
+  function tabsHtml() {
+    return `<div style="display:flex;gap:0.4rem;margin-bottom:1rem;">` +
+      [1,2,3,4].map(w => `<button onclick="setKsWeek(${w})" style="flex:1;font-family:'Barlow Condensed';font-weight:700;font-size:0.78rem;letter-spacing:0.1em;text-transform:uppercase;padding:0.4rem;border:1px solid ${w === currentWeek ? '#34d399' : 'var(--border)'};background:${w === currentWeek ? 'rgba(52,211,153,0.12)' : 'transparent'};color:${w === currentWeek ? '#34d399' : 'var(--muted)'};border-radius:4px;cursor:pointer;">V${w}</button>`).join('') +
+      `</div>`;
+  }
+
+  const weekData = weeks[currentWeek - 1];
+  if (!weekData) {
+    el.innerHTML = tabsHtml() + `<div style="font-size:0.82rem;color:var(--muted);text-align:center;padding:2rem;">Vecka ${currentWeek} inte genererad ännu.</div>`;
+    return;
+  }
+
+  const { kaloriMål = 0, makroMål = {}, dagar = [], inköpslista = [] } = weekData;
+
+  const dagarHtml = (dagar).map(dag => {
+    const måltider = (dag.måltider || []).map(m => `
+      <div style="border:1px solid var(--border);border-radius:6px;padding:0.75rem;margin-bottom:0.5rem;">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:0.3rem;">
+          <div style="font-family:'Barlow Condensed';font-weight:700;font-size:0.82rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--text);">${m.typ || ''} — ${m.namn || ''}</div>
+          <div style="font-size:0.7rem;color:var(--muted);">${m.makros?.kcal || 0} kcal</div>
+        </div>
+        <div style="font-size:0.75rem;color:var(--muted);margin-bottom:0.3rem;">${(m.ingredienser || []).join(' • ')}</div>
+        ${m.recept ? `<details style="margin-top:0.3rem;"><summary style="font-size:0.72rem;color:#34d399;cursor:pointer;list-style:none;padding:0.1rem 0;">▸ Recept</summary><div style="font-size:0.75rem;color:var(--muted);line-height:1.6;margin-top:0.3rem;white-space:pre-line;">${m.recept}</div></details>` : ''}
+        <div style="display:flex;gap:0.5rem;margin-top:0.35rem;">
+          ${['protein','kolhydrater','fett'].map(k => `<span style="font-size:0.65rem;color:var(--muted);background:var(--card2);padding:0.1rem 0.4rem;border-radius:3px;">${k.charAt(0).toUpperCase()+k.slice(1)}: ${m.makros?.[k] || 0}g</span>`).join('')}
+        </div>
+      </div>`).join('');
+    const sum = dag.dagsSumma || {};
+    return `
+      <div style="margin-bottom:1rem;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.4rem;">
+          <div style="font-family:'Bebas Neue';font-size:1rem;letter-spacing:0.08em;color:#34d399;">${dag.dag || ''}</div>
+          <div style="font-size:0.68rem;color:var(--muted);">${sum.kcal || 0} kcal • P: ${sum.protein || 0}g • K: ${sum.kolhydrater || 0}g • F: ${sum.fett || 0}g</div>
+        </div>
+        ${måltider}
+      </div>`;
+  }).join('');
+
+  const listaHtml = inköpslista.length ? `
+    <div style="margin-top:1rem;" id="ksShoppingList_v${currentWeek}">
+      <div style="font-family:'Bebas Neue';font-size:1rem;letter-spacing:0.08em;color:var(--text);margin-bottom:0.5rem;">INKÖPSLISTA — VECKA ${currentWeek}</div>
+      <div style="font-size:0.8rem;color:var(--muted);line-height:1.8;">${inköpslista.map(i => `• ${i}`).join('<br>')}</div>
+    </div>` : '';
+
+  el.innerHTML = tabsHtml() + `
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:6px;padding:0.75rem;margin-bottom:1rem;display:flex;gap:1rem;flex-wrap:wrap;">
+      <div><div style="font-size:0.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;">Kaloritak</div><div style="font-family:'Bebas Neue';font-size:1.3rem;color:#34d399;">${kaloriMål} kcal</div></div>
+      ${['protein','kolhydrater','fett'].map(k => `<div><div style="font-size:0.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;">${k}</div><div style="font-family:'Bebas Neue';font-size:1.3rem;color:var(--text);">${makroMål[k] || 0}g</div></div>`).join('')}
+    </div>
+    ${dagarHtml}
+    ${listaHtml}`;
+}
+
+function setKsWeek(w) {
+  try { localStorage.setItem('lerums_ks_active_week', String(w)); } catch(_) {}
+  const weeks = [];
+  for (let i = 1; i <= 4; i++) {
+    try { const d = localStorage.getItem('lerums_ks_week_' + i); weeks.push(d ? JSON.parse(d) : null); } catch(_) { weeks.push(null); }
+  }
+  renderKostschemaView(weeks);
+}
+
+async function generateAndStoreKostschema(intake) {
+  const apiKey = localStorage.getItem('lerums_anthropic_key') || '';
+  if (!apiKey) {
+    showToast('Ingen API-nyckel — admin måste spara Anthropic API-nyckeln i Sync-inställningarna');
+    return;
+  }
+  const { gender, age, weight, height, goal, activity, allergies, koststil } = intake;
+  const isVeg = koststil === 'veg';
+
+  const kcalBase = (() => {
+    const bmr = gender === 'kvinna'
+      ? 10 * weight + 6.25 * height - 5 * age - 161
+      : 10 * weight + 6.25 * height - 5 * age + 5;
+    const actFactor = { 'låg': 1.375, 'medel': 1.55, 'hög': 1.725, 'mycket hög': 1.9 }[activity] || 1.55;
+    const tdee = Math.round(bmr * actFactor);
+    if (goal === 'viktnedgång') return tdee - 400;
+    if (goal === 'muskeltillväxt') return tdee + 300;
+    return tdee;
+  })();
+
+  for (let week = 1; week <= 4; week++) {
+    const progEl = document.getElementById('ksGenProgress');
+    const barEl  = document.getElementById('ksGenBar');
+    if (progEl) progEl.textContent = `Vecka ${week} av 4…`;
+    if (barEl)  barEl.style.width = ((week - 1) / 4 * 100) + '%';
+
+    const prompt = `Du är en professionell kostplanerare. Generera ett detaljerat kostschema för vecka ${week} av 4 för följande person:
+Kön: ${gender}, Ålder: ${age} år, Vikt: ${weight} kg, Längd: ${height} cm
+Mål: ${goal}, Aktivitetsnivå: ${activity}, Kaloritak: ${kcalBase} kcal/dag
+Koststil: ${isVeg ? 'Vegetarisk (inget kött eller fisk)' : 'Allätare'}
+${allergies ? 'Allergier/preferenser: ' + allergies : ''}
+
+Returnera EXAKT följande JSON (inget annat, inga kommentarer):
+{
+  "kaloriMål": ${kcalBase},
+  "makroMål": {"protein": 0, "kolhydrater": 0, "fett": 0},
+  "dagar": [
+    {
+      "dag": "Måndag",
+      "måltider": [
+        {"typ": "Frukost", "namn": "...", "ingredienser": ["..."], "recept": "...", "makros": {"kcal": 0, "protein": 0, "kolhydrater": 0, "fett": 0}},
+        {"typ": "Mellanmål fm", "namn": "...", "ingredienser": ["..."], "recept": "...", "makros": {"kcal": 0, "protein": 0, "kolhydrater": 0, "fett": 0}},
+        {"typ": "Lunch", "namn": "...", "ingredienser": ["..."], "recept": "...", "makros": {"kcal": 0, "protein": 0, "kolhydrater": 0, "fett": 0}},
+        {"typ": "Mellanmål em", "namn": "...", "ingredienser": ["..."], "recept": "...", "makros": {"kcal": 0, "protein": 0, "kolhydrater": 0, "fett": 0}},
+        {"typ": "Middag", "namn": "...", "ingredienser": ["..."], "recept": "...", "makros": {"kcal": 0, "protein": 0, "kolhydrater": 0, "fett": 0}}
+      ],
+      "dagsSumma": {"kcal": 0, "protein": 0, "kolhydrater": 0, "fett": 0}
+    }
+  ],
+  "inköpslista": ["..."]
+}
+Inkludera ALLA 7 dagar (Måndag–Söndag) med 5 måltider per dag och verkliga mängder i ingredienserna.`;
+
+    try {
+      const resp = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+          'x-api-key': apiKey,
+          'anthropic-version': '2023-06-01',
+          'content-type': 'application/json',
+          'anthropic-dangerous-direct-browser-access': 'true'
+        },
+        body: JSON.stringify({
+          model: 'claude-haiku-5-5',
+          max_tokens: 8192,
+          messages: [{ role: 'user', content: prompt }]
+        })
+      });
+      if (!resp.ok) throw new Error('API-fel ' + resp.status);
+      const result = await resp.json();
+      const text = result?.content?.[0]?.text || '';
+      const jsonMatch = text.match(/\{[\s\S]*\}/);
+      if (!jsonMatch) throw new Error('Kunde inte tolka API-svar för vecka ' + week);
+      const weekData = JSON.parse(jsonMatch[0]);
+      try { localStorage.setItem('lerums_ks_week_' + week, JSON.stringify(weekData)); } catch(_) {}
+      // Save to Apps Script for persistence
+      try {
+        await xhrPost(APPS_SCRIPT_URL, {
+          action: 'saveKostschemaWeek',
+          memberName: profile.name || '',
+          week,
+          data: weekData,
+          koststil
+        });
+      } catch(_) {}
+    } catch(e) {
+      showToast('Fel vid generering av vecka ' + week + ': ' + e.message);
+    }
+  }
+
+  try { localStorage.removeItem('lerums_kostschema_pending_intake'); } catch(_) {}
+  if (document.getElementById('ksGenBar')) document.getElementById('ksGenBar').style.width = '100%';
+  setTimeout(() => renderKostschemaSection(), 400);
+}
+
+async function regenerateKostschema() {
+  const intake = (() => { try { return JSON.parse(localStorage.getItem('lerums_kostschema_pending_intake') || 'null'); } catch(_) { return null; } })();
+  if (!intake) {
+    openKostschemaIntakeModal(window._ksKoststil || 'standard');
+    return;
+  }
+  renderKostschemaSection();
 }
 
 function populateSlidesWeekSelect() {
