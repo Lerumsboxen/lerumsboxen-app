@@ -14076,10 +14076,16 @@ Inkludera EXAKT ${dagSlice.length} dag(ar): ${dagSlice.join(', ')}. Verkliga mä
       throw new Error('API ' + resp.status + (errBody ? ': ' + errBody : ''));
     }
     const result = await resp.json();
+    const stopReason = result?.stop_reason || '';
     const text = result?.content?.[0]?.text || '';
+    if (stopReason === 'max_tokens') throw new Error('Svar avkortat (max_tokens). Tokens: ' + (result?.usage?.output_tokens || '?'));
     const jsonMatch = text.match(/\{[\s\S]*\}/);
-    if (!jsonMatch) throw new Error('Kunde inte tolka API-svar');
-    return JSON.parse(jsonMatch[0]);
+    if (!jsonMatch) throw new Error('Ingen JSON i svar (stop=' + stopReason + '): ' + text.slice(0, 120));
+    try {
+      return JSON.parse(jsonMatch[0]);
+    } catch(pe) {
+      throw new Error('JSON-parse: ' + pe.message + ' — start: ' + text.slice(0, 80));
+    }
   };
 
   for (let week = 1; week <= 4; week++) {
