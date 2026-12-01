@@ -14175,7 +14175,7 @@ async function generateAndStoreKostschema(intake) {
     const resp = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: { 'x-api-key': apiKey, 'anthropic-version': '2023-06-01', 'content-type': 'application/json', 'anthropic-dangerous-direct-browser-access': 'true' },
-      body: JSON.stringify({ model: 'claude-haiku-5-5', max_tokens: 16000, thinking: { type: 'disabled' }, messages: [{ role: 'user', content: prompt }] })
+      body: JSON.stringify({ model: 'claude-haiku-5-5', max_tokens: 16000, messages: [{ role: 'user', content: prompt }] })
     });
     if (!resp.ok) {
       let e = ''; try { const j = await resp.json(); e = j?.error?.message || JSON.stringify(j); } catch(_) {}
