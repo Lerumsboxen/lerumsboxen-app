@@ -13993,7 +13993,7 @@ function renderKostschemaView(weeks) {
     return;
   }
 
-  const { kaloriMål = 0, makroMål = {}, dagar = [], inköpslista = [] } = weekData;
+  const { kaloriMål = 0, makroMål = {}, dagar = [], inköpslista = [], inköpslista_totalpris = 0 } = weekData;
   const weeklySum = dagar.reduce((acc, dag) => {
     ['kcal','protein','kolhydrater','fett'].forEach(k => { acc[k] = (acc[k]||0) + (dag.dagsSumma?.[k]||0); });
     return acc;
@@ -14046,7 +14046,10 @@ function renderKostschemaView(weeks) {
 
   const listaHtml = inköpslista.length ? `
     <div style="margin-top:1rem;background:var(--card);border:1px solid var(--border);border-radius:6px;padding:0.75rem;" id="ksShoppingList_v${currentWeek}">
-      <div style="font-family:'Bebas Neue';font-size:1rem;letter-spacing:0.08em;color:var(--text);margin-bottom:0.5rem;">INKÖPSLISTA — VECKA ${currentWeek}</div>
+      <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.5rem;flex-wrap:wrap;">
+        <div style="font-family:'Bebas Neue';font-size:1rem;letter-spacing:0.08em;color:var(--text);">INKÖPSLISTA — VECKA ${currentWeek}</div>
+        ${inköpslista_totalpris ? `<span style="font-family:'Barlow Condensed';font-weight:700;font-size:0.78rem;letter-spacing:0.08em;background:rgba(52,211,153,0.12);color:#34d399;border:1px solid rgba(52,211,153,0.3);border-radius:4px;padding:0.15rem 0.5rem;">ca ${inköpslista_totalpris} kr</span>` : ''}
+      </div>
       <div style="font-size:0.8rem;color:var(--muted);line-height:1.8;">${inköpslista.map(i => `• ${i}`).join('<br>')}</div>
     </div>` : '';
 
@@ -14425,7 +14428,7 @@ async function generateAndStoreKostschema(intake, onlyWeek = null) {
   const pInfo = `${gender}, ${age}år, ${weight}kg, ${height}cm, ${goal}, ${activity}, ${kcalBase}kcal/dag, ${isVeg?'vegetarisk':'allätare'}${allergies?', allergier: '+allergies:''}`;
 
   const makeDayPrompt = (dag, addShopList) =>
-    `Kostplanerare. Person: ${pInfo}.\nGenerera kostschema för EXAKT 1 dag: ${dag}.${addShopList ? ' PLUS inköpslista för hela veckans 7 dagar.' : ''}\nVARIERA: Använd olika proteinkällor (kyckling, nötkött, fisk, räkor, ägg, baljväxter, tofu), kolhydratkällor (ris, pasta, quinoa, havregryn, potatis, bulgur, bröd) och kök (asiatiskt, medelhavs, nordiskt, mexikanskt). Undvik att repetera samma protein två dagar i rad.\nNÄRINGSREFERENS per 100g (USDA-verifierat, P=protein K=kolhydrater F=fett): Kycklingbröst 165kcal P31 K0 F4 | Lax 180kcal P20 K0 F10 | Nötfärs(magert) 152kcal P21 K0 F7 | Ägg 155kcal P13 K1 F11 | Räkor 99kcal P21 K0 F1 | Tofu 76kcal P8 K2 F4 | Keso 72kcal P11 K4 F1 | Gr.yoghurt 59kcal P10 K4 F1 | Havregryn(torr) 389kcal P17 K66 F7 | Pasta(kokt) 125kcal P5 K25 F1 | Ris(kokt) 130kcal P3 K28 F0 | Quinoa(kokt) 120kcal P4 K21 F2 | Sötpotatis 86kcal P2 K20 F0 | Rågsurdegsbröd 259kcal P9 K50 F4 | Banan 89kcal P1 K23 F0 | Broccoli 34kcal P3 K7 F0 | Spenat 23kcal P3 K4 F0 | Mandel 579kcal P21 K22 F50.\nRäkna makros från realistiska portioner (150-200g kött/fisk, 60-80g torr spannmål/kokt 180-240g, 150-200g grönsaker). Dagssumman SKA ligga på ${kcalBase}kcal ±5%. Räkna ut varje måltids makros noggrant.\nSvara KUN med JSON (inga kodblock):\n{"dag":"${dag}","måltider":[{"typ":"Frukost","namn":"...","ingredienser":["...","...","..."],"makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}},{"typ":"Mellanmål fm","namn":"...","ingredienser":["...","..."],"makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}},{"typ":"Lunch","namn":"...","ingredienser":["...","...","..."],"makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}},{"typ":"Mellanmål em","namn":"...","ingredienser":["...","..."],"makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}},{"typ":"Middag","namn":"...","ingredienser":["...","...","...","..."],"makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}}],"dagsSumma":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}${addShopList ? ',"inköpslista":["...","...","..."]' : ''}}`;
+    `Kostplanerare. Person: ${pInfo}.\nGenerera kostschema för EXAKT 1 dag: ${dag}.${addShopList ? ' PLUS inköpslista för hela veckans 7 dagar OCH ett uppskattat totalpris i SEK för hela inköpslistan baserat på normala svenska matbutikspriser (ICA/Coop/Lidl-nivå). Avrunda till närmaste 50 kr.' : ''}\nVARIERA: Använd olika proteinkällor (kyckling, nötkött, fisk, räkor, ägg, baljväxter, tofu), kolhydratkällor (ris, pasta, quinoa, havregryn, potatis, bulgur, bröd) och kök (asiatiskt, medelhavs, nordiskt, mexikanskt). Undvik att repetera samma protein två dagar i rad.\nNÄRINGSREFERENS per 100g (USDA-verifierat, P=protein K=kolhydrater F=fett): Kycklingbröst 165kcal P31 K0 F4 | Lax 180kcal P20 K0 F10 | Nötfärs(magert) 152kcal P21 K0 F7 | Ägg 155kcal P13 K1 F11 | Räkor 99kcal P21 K0 F1 | Tofu 76kcal P8 K2 F4 | Keso 72kcal P11 K4 F1 | Gr.yoghurt 59kcal P10 K4 F1 | Havregryn(torr) 389kcal P17 K66 F7 | Pasta(kokt) 125kcal P5 K25 F1 | Ris(kokt) 130kcal P3 K28 F0 | Quinoa(kokt) 120kcal P4 K21 F2 | Sötpotatis 86kcal P2 K20 F0 | Rågsurdegsbröd 259kcal P9 K50 F4 | Banan 89kcal P1 K23 F0 | Broccoli 34kcal P3 K7 F0 | Spenat 23kcal P3 K4 F0 | Mandel 579kcal P21 K22 F50.\nRäkna makros från realistiska portioner (150-200g kött/fisk, 60-80g torr spannmål/kokt 180-240g, 150-200g grönsaker). Dagssumman SKA ligga på ${kcalBase}kcal ±5%. Räkna ut varje måltids makros noggrant.\nSvara KUN med JSON (inga kodblock):\n{"dag":"${dag}","måltider":[{"typ":"Frukost","namn":"...","ingredienser":["...","...","..."],"makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}},{"typ":"Mellanmål fm","namn":"...","ingredienser":["...","..."],"makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}},{"typ":"Lunch","namn":"...","ingredienser":["...","...","..."],"makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}},{"typ":"Mellanmål em","namn":"...","ingredienser":["...","..."],"makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}},{"typ":"Middag","namn":"...","ingredienser":["...","...","...","..."],"makros":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}}],"dagsSumma":{"kcal":0,"protein":0,"kolhydrater":0,"fett":0}${addShopList ? ',"inköpslista":["...","...","..."],"inköpslista_totalpris":0' : ''}}`;
 
   const callApi = async (prompt) => {
     const resp = await fetch('https://api.anthropic.com/v1/messages', {
@@ -14464,16 +14467,17 @@ async function generateAndStoreKostschema(intake, onlyWeek = null) {
     try {
       const dagar = [];
       let shopList = [];
+      let shopTotalpris = 0;
       for (let d = 0; d < 7; d++) {
         const isLast = d === 6;
         if (progEl) progEl.textContent = onlyWeek ? `Vecka ${week} — ${dagNamn[d]}…` : `Vecka ${week} av 4 — ${dagNamn[d]}…`;
         if (barEl)  barEl.style.width = (base + d / 7 * (onlyWeek ? 100 : 25)) + '%';
         const r = await callApi(makeDayPrompt(dagNamn[d], isLast));
         dagar.push({ dag: dagNamn[d], måltider: r.måltider || [], dagsSumma: r.dagsSumma || { kcal: 0, protein: 0, kolhydrater: 0, fett: 0 } });
-        if (isLast && r.inköpslista) shopList = r.inköpslista;
+        if (isLast && r.inköpslista) { shopList = r.inköpslista; shopTotalpris = r.inköpslista_totalpris || 0; }
       }
       const avgMakro = ['protein','kolhydrater','fett'].reduce((o, k) => { o[k] = Math.round(dagar.reduce((s, d) => s + (d.dagsSumma?.[k]||0), 0) / Math.max(1, dagar.length)); return o; }, {});
-      const weekData = { kaloriMål: kcalBase, makroMål: avgMakro, dagar, inköpslista: shopList };
+      const weekData = { kaloriMål: kcalBase, makroMål: avgMakro, dagar, inköpslista: shopList, inköpslista_totalpris: shopTotalpris };
       try { localStorage.setItem('lerums_ks_week_' + week, JSON.stringify(weekData)); } catch(_) {}
       try { await xhrPost(APPS_SCRIPT_URL, { action: 'saveKostschemaWeek', memberName: profile.name || '', week, data: weekData, koststil }); } catch(_) {}
     } catch(e) {
