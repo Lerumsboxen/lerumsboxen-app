@@ -14019,7 +14019,7 @@ function renderKostschemaView(weeks) {
       window._ksReceptData[receptId] = { week: currentWeek, di, mi, namn: m.namn || '', ingredienser: m.ingredienser || [] };
       const receptHtml = m.recept
         ? `<div id="${receptId}_wrap" style="margin-top:0.3rem;">
-            <div id="${receptId}_text" style="font-size:0.75rem;color:var(--muted);line-height:1.6;margin-bottom:0.2rem;white-space:pre-line;">${m.recept}</div>
+            <div id="${receptId}_text" style="font-size:0.75rem;color:var(--muted);line-height:1.6;margin-bottom:0.2rem;white-space:pre-line;">${_esc(m.recept)}</div>
             <button onclick="toggleRecept('${receptId}')" id="${receptId}_toggle" style="font-size:0.72rem;color:var(--muted);background:transparent;border:none;cursor:pointer;padding:0;font-family:inherit;">▾ Dölj recept</button>
            </div>`
         : `<div id="${receptId}_wrap" style="margin-top:0.3rem;">
@@ -14088,6 +14088,10 @@ function loadReceptById(receptId) {
   loadRecept(receptId, d.week, d.di, d.mi, d.namn, d.ingredienser.join(', '));
 }
 
+function _esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
 function toggleRecept(receptId) {
   const text = document.getElementById(receptId + '_text');
   const btn = document.getElementById(receptId + '_toggle');
@@ -14125,7 +14129,7 @@ async function loadRecept(receptId, week, di, mi, namn, ingredienser) {
         localStorage.setItem(ksKey, JSON.stringify(ksData));
       }
     } catch(_) {}
-    wrap.innerHTML = `<div id="${receptId}_text" style="font-size:0.75rem;color:var(--muted);line-height:1.6;margin-top:0.3rem;white-space:pre-line;">${recept}</div>
+    wrap.innerHTML = `<div id="${receptId}_text" style="font-size:0.75rem;color:var(--muted);line-height:1.6;margin-top:0.3rem;white-space:pre-line;">${_esc(recept)}</div>
       <button onclick="toggleRecept('${receptId}')" id="${receptId}_toggle" style="font-size:0.72rem;color:var(--muted);background:transparent;border:none;cursor:pointer;padding:0.2rem 0;font-family:inherit;">▾ Dölj recept</button>`;
   } catch(e) {
     btn.textContent = '▸ Visa recept (försök igen)';
