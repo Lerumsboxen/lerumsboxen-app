@@ -3108,6 +3108,17 @@ const DASH_SECTIONS = {
         window._ipFetching = true;
         fetchIndividualProgram(true).then(() => { window._ipFetching = false; }).catch(() => { window._ipFetching = false; });
       }
+      // Admins: fetch members if not yet loaded so individual programs panel appears
+      if (isAdmin() && !membersCache && !window._membersFetching) {
+        window._membersFetching = true;
+        fetchMembers().then(() => {
+          window._membersFetching = false;
+          if (currentDashSection === 'programming') {
+            const dc = document.getElementById('dash-content');
+            if (dc) dc.innerHTML = DASH_SECTIONS.programming.build();
+          }
+        }).catch(() => { window._membersFetching = false; });
+      }
       // Init Google Sign-In button if rehab card is showing the sign-in state
       if (window._rehabAccess === 'init') setTimeout(initRehabGSI, 150);
     },
