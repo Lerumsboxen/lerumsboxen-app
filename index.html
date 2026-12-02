@@ -13988,7 +13988,7 @@ function renderKostschemaView(weeks) {
             <button id="${receptId}_btn" onclick="loadReceptById('${receptId}')" style="font-size:0.72rem;color:#34d399;background:transparent;border:none;cursor:pointer;padding:0;font-family:inherit;">▸ Visa recept</button>
            </div>`;
       return `
-      <div style="border:1px solid var(--border);border-radius:6px;padding:0.75rem;margin-bottom:0.5rem;">
+      <div style="border:1px solid var(--border);border-radius:6px;padding:0.75rem;margin-bottom:0.5rem;background:var(--card);">
         <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:0.3rem;">
           <div style="font-family:'Barlow Condensed';font-weight:700;font-size:0.82rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--text);">${m.typ || ''} — ${m.namn || ''}</div>
           <div style="font-size:0.7rem;color:var(--muted);">${m.makros?.kcal || 0} kcal</div>
