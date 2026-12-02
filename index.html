@@ -14007,7 +14007,10 @@ function renderKostschemaView(weeks) {
       const receptId = `recept_v${currentWeek}_d${di}_m${mi}`;
       window._ksReceptData[receptId] = { week: currentWeek, di, mi, namn: m.namn || '', ingredienser: m.ingredienser || [] };
       const receptHtml = m.recept
-        ? `<div style="font-size:0.75rem;color:var(--muted);line-height:1.6;margin-top:0.3rem;white-space:pre-line;">${m.recept}</div>`
+        ? `<div id="${receptId}_wrap" style="margin-top:0.3rem;">
+            <div id="${receptId}_text" style="font-size:0.75rem;color:var(--muted);line-height:1.6;margin-bottom:0.2rem;white-space:pre-line;">${m.recept}</div>
+            <button onclick="toggleRecept('${receptId}')" id="${receptId}_toggle" style="font-size:0.72rem;color:var(--muted);background:transparent;border:none;cursor:pointer;padding:0;font-family:inherit;">▾ Dölj recept</button>
+           </div>`
         : `<div id="${receptId}_wrap" style="margin-top:0.3rem;">
             <button id="${receptId}_btn" onclick="loadReceptById('${receptId}')" style="font-size:0.72rem;color:#34d399;background:transparent;border:none;cursor:pointer;padding:0;font-family:inherit;">▸ Visa recept</button>
            </div>`;
@@ -14045,7 +14048,7 @@ function renderKostschemaView(weeks) {
     </div>`;
 
   const listaHtml = inköpslista.length ? `
-    <div style="margin-top:1rem;background:var(--card2);border:1px solid var(--border);border-radius:6px;padding:0.75rem;" id="ksShoppingList_v${currentWeek}">
+    <div style="margin-top:1rem;background:#0d1f18;border:1px solid rgba(52,211,153,0.2);border-radius:6px;padding:0.75rem;" id="ksShoppingList_v${currentWeek}">
       <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.5rem;flex-wrap:wrap;">
         <div style="font-family:'Bebas Neue';font-size:1rem;letter-spacing:0.08em;color:var(--text);">INKÖPSLISTA — VECKA ${currentWeek}</div>
         ${inköpslista_totalpris ? `<span style="font-family:'Barlow Condensed';font-weight:700;font-size:0.78rem;letter-spacing:0.08em;background:rgba(52,211,153,0.12);color:#34d399;border:1px solid rgba(52,211,153,0.3);border-radius:4px;padding:0.15rem 0.5rem;">ca ${inköpslista_totalpris} kr</span>` : ''}
