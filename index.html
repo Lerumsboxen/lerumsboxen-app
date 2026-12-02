@@ -52,13 +52,16 @@
 
   /* HEADER */
   header {
-    position: sticky; top: 0; z-index: 100;
+    position: sticky; top: 0; left: 0; right: 0; z-index: 100;
     background: rgba(10,10,10,0.95);
     border-bottom: 2px solid var(--red);
     backdrop-filter: blur(12px);
     padding: 0 0.75rem;
     display: flex; align-items: center; justify-content: space-between; gap: 0.25rem;
     height: 48px;
+    width: 100%;
+    box-sizing: border-box;
+    overflow: hidden;
     box-shadow: 0 4px 40px rgba(232,0,29,0.15);
   }
   #headerBack {
@@ -4265,8 +4268,8 @@ function renderDashMovements() {
 // ===== HEADER DATE =====
 function updateDate() {
   const now = new Date();
-  const opts = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-  document.getElementById('headerDate').textContent = now.toLocaleDateString('en-SE', opts);
+  const opts = { weekday: 'short', month: 'short', day: 'numeric' };
+  document.getElementById('headerDate').textContent = now.toLocaleDateString('sv-SE', opts);
 }
 
 // ===== DASHBOARD =====
