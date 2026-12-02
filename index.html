@@ -7655,6 +7655,10 @@ window.addEventListener('DOMContentLoaded', () => {
     selectDashSection('home');
   }
 
+  // Ensure header profile state and seasonal theme are correct after full DOM init
+  updateHeaderProfile();
+  initSeasonalTheme();
+
   const saved = localStorage.getItem('lerums_sheets_url');
   const el = document.getElementById('sheetsUrl');
   if (saved && el) el.value = saved;
