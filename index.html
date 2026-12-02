@@ -3032,11 +3032,14 @@ function showPage(id, goingBack) {
   if (onDash) {
     // Reset dashboard to big-button state
     const grid = document.getElementById('homeGrid');
-    if (grid) grid.classList.add('expanded');
+    if (grid) { grid.style.display = ''; grid.classList.add('expanded'); }
     document.querySelectorAll('.home-btn').forEach(b => b.classList.remove('active'));
     const dc = document.getElementById('dash-content');
     if (dc) { dc.classList.add('hidden'); dc.innerHTML = ''; }
     currentDashSection = null;
+    document.querySelectorAll('.bnav-btn').forEach(b => b.classList.remove('active'));
+    const bnavHome = document.getElementById('bnav-home');
+    if (bnavHome) bnavHome.classList.add('active');
   }
   if (id === 'log') { switchLogTab(currentLogTab); }
   if (id === 'prs') renderPRs();
@@ -4011,6 +4014,22 @@ function selectDashSection(section) {
   if (homeBtn) homeBtn.classList.remove('on-home');
   const syncBtn = document.getElementById('headerSyncBtn');
   if (syncBtn) syncBtn.classList.remove('active');
+
+  // Home — go back to the home grid
+  if (section === 'home') {
+    const grid = document.getElementById('homeGrid');
+    if (grid) { grid.style.display = ''; grid.classList.add('expanded'); }
+    document.querySelectorAll('.home-btn').forEach(b => b.classList.remove('active'));
+    const dc = document.getElementById('dash-content');
+    if (dc) { dc.classList.add('hidden'); dc.innerHTML = ''; }
+    currentDashSection = null;
+    if (homeBtn) homeBtn.classList.add('on-home');
+    document.querySelectorAll('.bnav-btn').forEach(b => b.classList.remove('active'));
+    const bnavHome = document.getElementById('bnav-home');
+    if (bnavHome) bnavHome.classList.add('active');
+    window.scrollTo(0, 0);
+    return;
+  }
 
   // Timer opens fullscreen overlay
   if (section === 'timer') {
