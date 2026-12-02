@@ -3032,16 +3032,7 @@ function showPage(id, goingBack) {
   if (syncBtn) syncBtn.classList.toggle('active', id === 'sync');
 
   if (onDash) {
-    // Reset dashboard to big-button state
-    const grid = document.getElementById('homeGrid');
-    if (grid) { grid.style.display = ''; grid.classList.add('expanded'); }
-    document.querySelectorAll('.home-btn').forEach(b => b.classList.remove('active'));
-    const dc = document.getElementById('dash-content');
-    if (dc) { dc.classList.add('hidden'); dc.innerHTML = ''; }
-    currentDashSection = null;
-    document.querySelectorAll('.bnav-btn').forEach(b => b.classList.remove('active'));
-    const bnavHome = document.getElementById('bnav-home');
-    if (bnavHome) bnavHome.classList.add('active');
+    selectDashSection('home');
   }
   if (id === 'log') { switchLogTab(currentLogTab); }
   if (id === 'prs') renderPRs();
@@ -4017,22 +4008,6 @@ function selectDashSection(section) {
   const syncBtn = document.getElementById('headerSyncBtn');
   if (syncBtn) syncBtn.classList.remove('active');
 
-  // Home — go back to the home grid
-  if (section === 'home') {
-    const grid = document.getElementById('homeGrid');
-    if (grid) { grid.style.display = ''; grid.classList.add('expanded'); }
-    document.querySelectorAll('.home-btn').forEach(b => b.classList.remove('active'));
-    const dc = document.getElementById('dash-content');
-    if (dc) { dc.classList.add('hidden'); dc.innerHTML = ''; }
-    currentDashSection = null;
-    if (homeBtn) homeBtn.classList.add('on-home');
-    document.querySelectorAll('.bnav-btn').forEach(b => b.classList.remove('active'));
-    const bnavHome = document.getElementById('bnav-home');
-    if (bnavHome) bnavHome.classList.add('active');
-    window.scrollTo(0, 0);
-    return;
-  }
-
   // Timer opens fullscreen overlay
   if (section === 'timer') {
     document.querySelectorAll('.home-btn').forEach(b => b.classList.remove('active'));
@@ -4056,7 +4031,7 @@ function selectDashSection(section) {
   dc.innerHTML = cfg.build();
   cfg.render();
   // Update bottom nav
-  const SECTION_BNAV = { programming: 'home', log: 'log', schedule: 'schedule', mobility: 'mobility' };
+  const SECTION_BNAV = { home: 'home', programming: 'home', log: 'log', schedule: 'schedule', mobility: 'mobility' };
   document.querySelectorAll('.bnav-btn').forEach(b => b.classList.remove('active'));
   const bnavId = 'bnav-' + (SECTION_BNAV[section] || 'more');
   const bnavBtn = document.getElementById(bnavId);
