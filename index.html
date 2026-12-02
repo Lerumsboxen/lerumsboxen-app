@@ -14045,7 +14045,7 @@ function renderKostschemaView(weeks) {
     </div>`;
 
   const listaHtml = inköpslista.length ? `
-    <div style="margin-top:1rem;background:var(--card);border:1px solid var(--border);border-radius:6px;padding:0.75rem;" id="ksShoppingList_v${currentWeek}">
+    <div style="margin-top:1rem;background:var(--card2);border:1px solid var(--border);border-radius:6px;padding:0.75rem;" id="ksShoppingList_v${currentWeek}">
       <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.5rem;flex-wrap:wrap;">
         <div style="font-family:'Bebas Neue';font-size:1rem;letter-spacing:0.08em;color:var(--text);">INKÖPSLISTA — VECKA ${currentWeek}</div>
         ${inköpslista_totalpris ? `<span style="font-family:'Barlow Condensed';font-weight:700;font-size:0.78rem;letter-spacing:0.08em;background:rgba(52,211,153,0.12);color:#34d399;border:1px solid rgba(52,211,153,0.3);border-radius:4px;padding:0.15rem 0.5rem;">ca ${inköpslista_totalpris} kr</span>` : ''}
@@ -14072,6 +14072,15 @@ function loadReceptById(receptId) {
   const d = window._ksReceptData?.[receptId];
   if (!d) return;
   loadRecept(receptId, d.week, d.di, d.mi, d.namn, d.ingredienser.join(', '));
+}
+
+function toggleRecept(receptId) {
+  const text = document.getElementById(receptId + '_text');
+  const btn = document.getElementById(receptId + '_toggle');
+  if (!text || !btn) return;
+  const hidden = text.style.display === 'none';
+  text.style.display = hidden ? '' : 'none';
+  btn.textContent = hidden ? '▾ Dölj recept' : '▸ Visa recept';
 }
 
 async function loadRecept(receptId, week, di, mi, namn, ingredienser) {
@@ -14102,7 +14111,8 @@ async function loadRecept(receptId, week, di, mi, namn, ingredienser) {
         localStorage.setItem(ksKey, JSON.stringify(ksData));
       }
     } catch(_) {}
-    wrap.innerHTML = `<div style="font-size:0.75rem;color:var(--muted);line-height:1.6;margin-top:0.3rem;white-space:pre-line;">${recept}</div>`;
+    wrap.innerHTML = `<div id="${receptId}_text" style="font-size:0.75rem;color:var(--muted);line-height:1.6;margin-top:0.3rem;white-space:pre-line;">${recept}</div>
+      <button onclick="toggleRecept('${receptId}')" id="${receptId}_toggle" style="font-size:0.72rem;color:var(--muted);background:transparent;border:none;cursor:pointer;padding:0.2rem 0;font-family:inherit;">▾ Dölj recept</button>`;
   } catch(e) {
     btn.textContent = '▸ Visa recept (försök igen)';
     btn.disabled = false;
