@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Kom och träna med oss – Lerumsboxen</title>
-<meta name="description" content="Träning för alla nivåer på Lerumsboxen i Lerum – ingen förkunskap krävs. Lämna dina kontaktuppgifter så ringer vi upp för en kostnadsfri konsultation.">
+<meta name="description" content="Träning för alla nivåer på Lerumsboxen i Lerum – ingen förkunskap krävs. Boka en kostnadsfri konsultation – just nu 20 % rabatt på träningen och 50 % på introkursen vid 12 månaders medlemskap.">
 <meta property="og:title" content="Kom och träna med oss! – Lerumsboxen">
 <meta property="og:description" content="Lämna dina uppgifter så hör vi av oss och hittar rätt träning för dig.">
 <meta property="og:image" content="https://app.lerumsboxen.com/bilder/31.jpg">
@@ -92,7 +92,16 @@
   .mosaic figure:hover img { transform: scale(1.03); }
   .mosaic figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 1.6rem .75rem .6rem; font-weight: 600; font-size: .9rem;
                        background: linear-gradient(transparent, rgba(0,0,0,.75)); }
-  footer { text-align: center; color: var(--muted); font-size: .85rem; line-height: 1.6; padding: 0 1rem 2.5rem; }
+  .cta { display: block; text-align: center; text-decoration: none; font-family: 'Bebas Neue', sans-serif; font-size: 1.45rem; letter-spacing: .06em;
+         background: var(--red); color: #fff; border-radius: 10px; padding: .85rem 1rem; margin-top: 1rem; max-width: 420px; }
+  .cta:hover { background: var(--red-dark); }
+  .cta small { display: block; font-family: 'Barlow', sans-serif; font-size: .8rem; letter-spacing: 0; font-weight: 500; opacity: .9; margin-top: -.1rem; }
+  .sticky-cta { position: fixed; left: .75rem; right: .75rem; bottom: calc(.75rem + env(safe-area-inset-bottom)); z-index: 20; display: none;
+                text-align: center; text-decoration: none; font-family: 'Bebas Neue', sans-serif; font-size: 1.35rem; letter-spacing: .06em;
+                background: var(--red); color: #fff; border-radius: 10px; padding: .8rem 1rem; box-shadow: 0 6px 24px rgba(0,0,0,.55); }
+  .sticky-cta.show { display: block; }
+  @media (min-width: 900px) { .sticky-cta.show { display: none; } }
+  footer { text-align: center; color: var(--muted); font-size: .85rem; line-height: 1.6; padding: 0 1rem 6rem; }
   footer strong { color: #d4d4d8; font-weight: 600; }
   footer a { color: var(--muted); }
 </style>
@@ -119,17 +128,18 @@ src="https://www.facebook.com/tr?id=1663730088550791&ev=PageView&noscript=1"
 <header class="hero">
   <div class="hero-inner">
     <div class="brand">LERUMSBOXEN</div>
-    <h1>Kom och träna med oss!</h1>
-    <p class="sub">15 års erfarenhet av skräddarsydd träning, Funktionell Fitness, Hyrox och PT.</p>
+    <h1>Boka en gratis konsultation</h1>
+    <p class="sub">Just nu: 20&nbsp;% rabatt på träningen och 50&nbsp;% på introkursen när du blir medlem på 12 månader.</p>
     <p class="levels">Träning för alla nivåer – ingen förkunskap krävs</p>
-    <p class="lead">Lämna dina uppgifter så hör vi av oss. Vi pratar om dina mål och hittar träningen som passar dig.</p>
+    <p class="lead">Vi pratar om dina mål och hittar träningen som passar dig – Funktionell Fitness, Hyrox och PT med 15 års erfarenhet.</p>
+    <a class="cta" href="#leadForm">Boka gratis konsultation<small>Tar under en minut · Helt utan förpliktelser</small></a>
   </div>
 </header>
 
 <main>
   <section class="offer" id="offer">
     <span class="offer-tag">Erbjudande</span>
-    <h2>Teckna dig på 12 månader</h2>
+    <h2>Blir du medlem på 12 månader får du</h2>
     <div class="deals">
       <div class="deal"><div class="pct">20 %</div><div class="what">rabatt på träningen – både Hyrox och Funktionell Fitness</div></div>
       <div class="deal"><div class="pct">50 %</div><div class="what">rabatt på introkursen</div></div>
@@ -141,18 +151,6 @@ src="https://www.facebook.com/tr?id=1663730088550791&ev=PageView&noscript=1"
     </ul>
   </section>
 
-  <section class="gallery" aria-label="Bilder från Lerumsboxen">
-    <h2>Livet i boxen</h2>
-    <div class="mosaic">
-      <figure class="wide"><img src="bilder/31.jpg" alt="Coachat gruppass i Lerumsboxen" width="1400" height="933"><figcaption>Coachade pass i grupp</figcaption></figure>
-      <figure><img src="bilder/21.jpg" alt="Glad medlem mitt i ett pass" loading="lazy" width="600" height="900"><figcaption>Pepp och glädje</figcaption></figure>
-      <figure><img src="bilder/36.jpg" alt="Medlem som tränar funktionell fitness" loading="lazy" width="600" height="900"><figcaption>Funktionell Fitness</figcaption></figure>
-      <figure><img src="bilder/hyrox.jpg" alt="Medlem som gör utfall med sandbag på Hyrox-banan" loading="lazy" width="600" height="884"><figcaption>Hyrox</figcaption></figure>
-      <figure><img src="bilder/10.jpg" alt="Coach med en medlem" loading="lazy" width="600" height="900"><figcaption>Personlig träning</figcaption></figure>
-      <figure><img src="bilder/gemenskap.jpg" alt="Medlemmar som tränar tillsammans med hantlar" loading="lazy" width="600" height="900"><figcaption>Gemenskap</figcaption></figure>
-      <figure><img src="bilder/15.jpg" alt="Medlemmar som tränar med hantlar" loading="lazy" width="600" height="900"><figcaption>För alla nivåer</figcaption></figure>
-    </div>
-  </section>
 
   <ul class="points">
     <li>Konsultationen är kostnadsfri och utan förpliktelser</li>
@@ -180,17 +178,6 @@ src="https://www.facebook.com/tr?id=1663730088550791&ev=PageView&noscript=1"
     </div>
     <p class="hint" style="margin:-.6rem 0 1rem">Fyll i telefon, e-post eller båda.</p>
 
-    <div class="field">
-      <label for="interest">Vad är du intresserad av?</label>
-      <select id="interest" name="interest">
-        <option value="">Välj…</option>
-        <option>Funktionell fitness / CrossFit</option>
-        <option>Weightlifting (tyngdlyftning)</option>
-        <option>Individuellt program / personlig träning</option>
-        <option>Rehab</option>
-        <option>Vet inte än – vill ha råd</option>
-      </select>
-    </div>
 
     <div class="field">
       <label id="expLabel">Har du tränat Funktionell fitness / CrossFit tidigare?</label>
@@ -201,20 +188,7 @@ src="https://www.facebook.com/tr?id=1663730088550791&ev=PageView&noscript=1"
       <p class="exp-note" id="expNote"></p>
     </div>
 
-    <div class="field">
-      <label for="contactTime">När passar det bäst att nå dig? <span class="opt">(valfritt)</span></label>
-      <select id="contactTime" name="contactTime">
-        <option value="">Spelar ingen roll</option>
-        <option>Förmiddag</option>
-        <option>Eftermiddag</option>
-        <option>Kväll</option>
-      </select>
-    </div>
 
-    <div class="field">
-      <label for="message">Berätta gärna lite om dig <span class="opt">(valfritt)</span></label>
-      <textarea id="message" name="message" maxlength="2000" placeholder="Mål, tidigare träning, skador vi bör känna till…"></textarea>
-    </div>
 
     <div class="hp" aria-hidden="true">
       <label for="website">Lämna tomt</label>
@@ -236,7 +210,22 @@ src="https://www.facebook.com/tr?id=1663730088550791&ev=PageView&noscript=1"
     <h2>Tack!</h2>
     <p>Vi har fått dina uppgifter och hör av oss så snart vi kan.</p>
   </div>
+
+  <section class="gallery" style="margin-top:2rem" aria-label="Bilder från Lerumsboxen">
+    <h2>Livet i boxen</h2>
+    <div class="mosaic">
+      <figure class="wide"><img src="bilder/31.jpg" alt="Coachat gruppass i Lerumsboxen" width="1400" height="933"><figcaption>Coachade pass i grupp</figcaption></figure>
+      <figure><img src="bilder/21.jpg" alt="Glad medlem mitt i ett pass" loading="lazy" width="600" height="900"><figcaption>Pepp och glädje</figcaption></figure>
+      <figure><img src="bilder/36.jpg" alt="Medlem som tränar funktionell fitness" loading="lazy" width="600" height="900"><figcaption>Funktionell Fitness</figcaption></figure>
+      <figure><img src="bilder/hyrox.jpg" alt="Medlem som gör utfall med sandbag på Hyrox-banan" loading="lazy" width="600" height="884"><figcaption>Hyrox</figcaption></figure>
+      <figure><img src="bilder/10.jpg" alt="Coach med en medlem" loading="lazy" width="600" height="900"><figcaption>Personlig träning</figcaption></figure>
+      <figure><img src="bilder/gemenskap.jpg" alt="Medlemmar som tränar tillsammans med hantlar" loading="lazy" width="600" height="900"><figcaption>Gemenskap</figcaption></figure>
+      <figure><img src="bilder/15.jpg" alt="Medlemmar som tränar med hantlar" loading="lazy" width="600" height="900"><figcaption>För alla nivåer</figcaption></figure>
+    </div>
+  </section>
 </main>
+
+<a class="sticky-cta" id="stickyCta" href="#leadForm">Boka gratis konsultation</a>
 
 <footer>
   <strong>Lerumsboxen AB</strong><br>
@@ -278,6 +267,18 @@ src="https://www.facebook.com/tr?id=1663730088550791&ev=PageView&noscript=1"
     err.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
+  // Fast knapp i mobilen: syns när hero-knappen scrollats förbi och formuläret inte syns
+  (function () {
+    const sticky = document.getElementById('stickyCta');
+    const heroCta = document.querySelector('.hero .cta');
+    let heroVisible = true, formVisible = false;
+    const update = () => sticky.classList.toggle('show',
+      !heroVisible && !formVisible && form.style.display !== 'none');
+    if (!('IntersectionObserver' in window)) return;
+    new IntersectionObserver(([e]) => { heroVisible = e.isIntersecting; update(); }).observe(heroCta);
+    new IntersectionObserver(([e]) => { formVisible = e.isIntersecting; update(); }, { threshold: 0.15 }).observe(form);
+  })();
+
   form.addEventListener('change', e => {
     if (e.target.name !== 'experience') return;
     const note = document.getElementById('expNote');
@@ -295,10 +296,10 @@ src="https://www.facebook.com/tr?id=1663730088550791&ev=PageView&noscript=1"
       name: f.name.value.trim(),
       phone: f.phone.value.trim(),
       email: f.email.value.trim(),
-      interest: f.interest.value,
+      interest: f.interest ? f.interest.value : '',
       experience: f.experience.value,
-      contactTime: f.contactTime.value,
-      message: f.message.value.trim(),
+      contactTime: f.contactTime ? f.contactTime.value : '',
+      message: f.message ? f.message.value.trim() : '',
       consent: f.consent.checked,
       website: f.website.value,
       startedAt,
@@ -322,6 +323,7 @@ src="https://www.facebook.com/tr?id=1663730088550791&ev=PageView&noscript=1"
       const out = await res.json();
       if (!out.ok) throw new Error(out.error || 'Något gick fel');
       form.style.display = 'none';
+      document.getElementById('stickyCta').classList.remove('show');
       document.querySelector('.points').style.display = 'none';
       document.getElementById('done').style.display = 'block';
       if (typeof gtag === 'function') gtag('event', 'generate_lead', { method: 'konsultation' });
