@@ -2935,6 +2935,7 @@ function json(obj) {
 <script>
 // ===== STATE =====
 const APP_VERSION = 'v. 1.3.3';
+const IS_STAGING = true; // staging branch — ej live till medlemmar
 let state = JSON.parse(localStorage.getItem('lerums_state') || 'null') || {
   wods: [],
   prs: [],
@@ -7596,7 +7597,14 @@ function updateSyncSummary() {
   const p = document.getElementById('sumPRs'); if (p) p.textContent = state.prs.length;
   const ls = localStorage.getItem('lerums_last_sync') || 'Never';
   const t = document.getElementById('sumLastSync'); if (t) t.textContent = ls;
-  const v = document.getElementById('sumVersion'); if (v) v.textContent = APP_VERSION;
+  const v = document.getElementById('sumVersion'); if (v) v.textContent = APP_VERSION + (IS_STAGING ? ' · STAGING' : '');
+  if (IS_STAGING && !document.getElementById('_stagingBanner')) {
+    const b = document.createElement('div');
+    b.id = '_stagingBanner';
+    b.style.cssText = 'position:fixed;top:0;left:0;right:0;background:#b91c1c;color:#fff;text-align:center;font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:0.75rem;letter-spacing:0.12em;padding:3px 0;z-index:99999;pointer-events:none;';
+    b.textContent = '⚠ STAGING — EJ LIVE TILL MEDLEMMAR';
+    document.body.prepend(b);
+  }
   loadProgramSettings();
   const lastProg = localStorage.getItem('lb_lerums_program_last_sync');
   const progStatus = document.getElementById('programSyncStatus');
