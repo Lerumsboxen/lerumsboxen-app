@@ -261,6 +261,19 @@ src="https://www.facebook.com/tr?id=1663730088550791&ev=PageView&noscript=1"
     } catch (_) { return 'Okänd'; }
   }
 
+  // Meta: samma event-id i pixeln och i Conversions API (servern) så att leadet räknas en gång
+  const eventId = 'lead-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10);
+  function cookie(name) {
+    const m = document.cookie.match('(?:^|; )' + name + '=([^;]*)');
+    return m ? decodeURIComponent(m[1]) : '';
+  }
+  function fbc() {
+    const c = cookie('_fbc');
+    if (c) return c;
+    const id = new URLSearchParams(location.search).get('fbclid');
+    return id ? 'fb.1.' + Date.now() + '.' + id : '';
+  }
+
   function showError(msg) {
     err.textContent = msg;
     err.style.display = 'block';
@@ -303,7 +316,12 @@ src="https://www.facebook.com/tr?id=1663730088550791&ev=PageView&noscript=1"
       consent: f.consent.checked,
       website: f.website.value,
       startedAt,
-      source: source()
+      source: source(),
+      eventId,
+      fbp: cookie('_fbp'),
+      fbc: fbc(),
+      userAgent: navigator.userAgent,
+      pageUrl: location.origin + location.pathname
     };
 
     if (!data.name) { f.name.focus(); return showError('Fyll i ditt namn.'); }
@@ -327,7 +345,7 @@ src="https://www.facebook.com/tr?id=1663730088550791&ev=PageView&noscript=1"
       document.querySelector('.points').style.display = 'none';
       document.getElementById('done').style.display = 'block';
       if (typeof gtag === 'function') gtag('event', 'generate_lead', { method: 'konsultation' });
-      if (typeof fbq === 'function') fbq('track', 'Lead', { content_name: 'Konsultation 12 mån' });
+      if (typeof fbq === 'function') fbq('track', 'Lead', { content_name: 'Konsultation 12 mån' }, { eventID: eventId });
     } catch (ex) {
       showError((ex && ex.message && ex.message !== 'Failed to fetch' ? ex.message + '. ' : '') + 'Kunde inte skicka. Försök igen om en stund.');
       btn.disabled = false;
