@@ -18,7 +18,7 @@
 // ===================== KONFIG =====================
 var KONFIG = {
   GYM_NAME:        'Lerumsboxen',
-  NOTIFY_EMAILS:   'info@lerumsboxen.com,calle@lerumsboxen.com',  // kommaseparerat, får mejl vid varje nytt lead
+  NOTIFY_EMAILS:   'calle@lerumsboxen.com,mikael@lerumsboxen.com',  // kommaseparerat, får mejl vid varje nytt lead
   SEND_AUTOREPLY:  true,                   // startvärde för bekräftelsemejlet – slås av/på och redigeras sedan i CRM-appen (✉ Utskick)
   AUTOREPLY_FROM_NAME: 'Lerumsboxen',
   REMINDER_HOUR:   8,                      // daglig påminnelse kl 08
@@ -36,7 +36,7 @@ var KONFIG = {
   // plus de Google-konton som står här (kommaseparerat), t.ex. som reserv om registret inte går att läsa.
   MEMBERS_SPREADSHEET_ID: '',            // ID för medlemsappens kalkylark (delen mellan /d/ och /edit i adressen)
   MEMBERS_SHEET:   'Members',
-  CRM_USERS:       '',
+  CRM_USERS:       'centerlund@gmail.com,mickestrand80@gmail.com',
   // OAuth-klient för "Logga in med Google" (samma som medlemsappen). Måste ha https://app.lerumsboxen.com som godkänt ursprung.
   GOOGLE_CLIENT_ID: '731937673278-t86r292b49833pq4l5npptfo9bcfaipk.apps.googleusercontent.com',
   NO_ANSWER_DAYS:  3,                      // mejla SMS-förslag när leadet inte svarat på X dagar
