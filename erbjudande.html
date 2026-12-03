@@ -112,6 +112,33 @@
   footer { text-align: center; color: var(--muted); font-size: .85rem; line-height: 1.6; padding: 0 1rem 6rem; }
   footer strong { color: #d4d4d8; font-weight: 600; }
   footer a { color: var(--muted); }
+  .rating { display: inline-flex; align-items: center; gap: .4rem; font-size: .85rem; color: #d4d4d8; margin-bottom: .6rem; }
+  .rating .stars { color: #fbbf24; letter-spacing: .05em; }
+  .deadline { display: inline-block; margin-top: .6rem; font-size: .85rem; font-weight: 600; color: #fff; background: rgba(232,0,29,.18); border: 1px solid var(--red); border-radius: 999px; padding: .2rem .7rem; }
+  .prices { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.1rem 1.25rem; margin-bottom: 1.25rem; }
+  .prices h2, .coach h2, .faq h2 { font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: 1.5rem; letter-spacing: .02em; margin-bottom: .6rem; }
+  .prices table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+  .prices td { padding: .45rem 0; border-top: 1px solid var(--border); }
+  .prices td:last-child { text-align: right; white-space: nowrap; }
+  .prices s { color: var(--muted); margin-right: .35rem; }
+  .prices b { color: #fff; }
+  .prices .note { font-size: .8rem; color: var(--muted); margin-top: .6rem; }
+  .coach { display: flex; gap: 1rem; align-items: center; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1rem 1.25rem; margin-bottom: 1.25rem; }
+  .coach img { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; flex: none; border: 2px solid var(--red); }
+  .coach h2 { margin-bottom: .2rem; font-size: 1.35rem; }
+  .coach p { font-size: .9rem; color: #d4d4d8; }
+  .faq { margin-top: 2rem; }
+  .faq details { background: var(--card); border: 1px solid var(--border); border-radius: 10px; margin-bottom: .5rem; }
+  .faq summary { cursor: pointer; padding: .85rem 1rem; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 1rem; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: '+'; color: var(--red); font-weight: 700; }
+  .faq details[open] summary::after { content: '–'; }
+  .faq details p { padding: 0 1rem .9rem; color: #d4d4d8; font-size: .92rem; }
+  .faq a, .done a { color: #fff; }
+  .done .steps { text-align: left; margin: 1.25rem auto 0; max-width: 360px; display: grid; gap: .6rem; list-style: none; counter-reset: s; }
+  .done .steps li { counter-increment: s; display: flex; gap: .7rem; color: #d4d4d8; font-size: .95rem; }
+  .done .steps li::before { content: counter(s); flex: none; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--red); color: #fff; font-weight: 700; display: grid; place-items: center; font-size: .85rem; }
+  .done .where { margin-top: 1.25rem; font-size: .85rem; color: var(--muted); }
 </style>
 <!-- Meta Pixel: laddas först när besökaren godkänt marknadsföringscookies -->
 <script>
@@ -134,8 +161,10 @@
 <header class="hero">
   <div class="hero-inner">
     <div class="brand">LERUMSBOXEN</div>
+    <div class="rating" aria-label="Betyg 5,0 av 5 på Google, 21 recensioner"><span class="stars">★★★★★</span> 5,0 på Google · 21 recensioner</div>
     <h1>Boka en gratis konsultation</h1>
     <p class="sub">Just nu: 20&nbsp;% rabatt på träningen och 50&nbsp;% på introkursen när du blir medlem på 12 månader.</p>
+    <span class="deadline">Gäller t.o.m. 25 december</span>
     <p class="levels">Träning för alla nivåer – ingen förkunskap krävs</p>
     <p class="lead">Vi pratar om dina mål och hittar träningen som passar dig – Funktionell Fitness, Hyrox och PT med 15 års erfarenhet.</p>
     <a class="cta" href="#leadForm">Boka gratis konsultation<small>Tar under en minut · Helt utan förpliktelser</small></a>
@@ -144,7 +173,7 @@
 
 <main>
   <section class="offer" id="offer">
-    <span class="offer-tag">Erbjudande</span>
+    <span class="offer-tag">Erbjudande · t.o.m. 25 december</span>
     <h2>Blir du medlem på 12 månader får du</h2>
     <div class="deals">
       <div class="deal"><div class="pct">20 %</div><div class="what">rabatt på träningen – både Hyrox och Funktionell Fitness</div></div>
@@ -153,16 +182,34 @@
     <ul class="terms">
       <li>Gäller nya medlemmar. Har du varit medlem tidigare gäller erbjudandet om det har gått minst 12 månader sedan ditt senaste medlemskap</li>
       <li>Betalas månadsvis</li>
+      <li>Gäller för nya medlemskap som tecknas senast 25 december</li>
       <li>Har du tränat Funktionell fitness eller CrossFit tidigare behöver du ingen introkurs</li>
     </ul>
   </section>
 
+  <section class="prices" aria-label="Priser med erbjudandet">
+    <h2>Ditt pris med 12 månader</h2>
+    <table>
+      <tr><td>Funktionell Fitness</td><td><s>960 kr</s><b>768 kr/mån</b></td></tr>
+      <tr><td>Hyrox</td><td><s>685 kr</s><b>548 kr/mån</b></td></tr>
+      <tr><td>Hybrid (FF + Hyrox)</td><td><s>1 200 kr</s><b>960 kr/mån</b></td></tr>
+    </table>
+    <p class="note">Med 20&nbsp;% rabatt på ordinarie 12-månaderspris. Vill du hellre ha ett löpande medlemskap går det också bra – vi går igenom alternativen på konsultationen.</p>
+  </section>
 
   <ul class="points">
     <li>Konsultationen är kostnadsfri och utan förpliktelser</li>
     <li>Vi kontaktar dig oftast inom ett dygn</li>
     <li>Nybörjare som erfaren – vi anpassar träningen efter dig</li>
   </ul>
+
+  <section class="coach">
+    <img src="bilder/calle.jpg" alt="Calle Centerlund, Head Coach på Lerumsboxen" width="84" height="84" loading="lazy">
+    <div>
+      <h2>Du pratar med Calle</h2>
+      <p>Calle Centerlund, Head Coach. Han går igenom dina mål och hjälper dig hitta rätt upplägg.</p>
+    </div>
+  </section>
 
   <form id="leadForm" novalidate>
     <div class="error" id="err" role="alert"></div>
@@ -213,8 +260,14 @@
   </form>
 
   <div class="done" id="done" role="status">
-    <h2>Tack!</h2>
-    <p>Vi har fått dina uppgifter och hör av oss så snart vi kan.</p>
+    <h2>Tack – vi har fått din förfrågan!</h2>
+    <p>Vi återkopplar så snart vi kan med ett sms för uppföljning.</p>
+    <ol class="steps">
+      <li>Du får ett sms från oss – håll utkik i telefonen</li>
+      <li>I sms:et väljer du hur du vill att vi följer upp erbjudandet</li>
+      <li>Vi går igenom dina mål och hittar rätt upplägg – helt utan förpliktelser</li>
+    </ol>
+    <p class="where">Lerumsboxen · Hedeforsvägen 9, Hus 413, Stenkullen · Gott om parkering</p>
   </div>
 
   <section class="gallery" style="margin-top:2rem" aria-label="Bilder från Lerumsboxen">
@@ -228,6 +281,15 @@
       <figure><img src="bilder/gemenskap.jpg" alt="Medlemmar som tränar tillsammans med hantlar" loading="lazy" width="600" height="900"><figcaption>Gemenskap</figcaption></figure>
       <figure><img src="bilder/15.jpg" alt="Medlemmar som tränar med hantlar" loading="lazy" width="600" height="900"><figcaption>För alla nivåer</figcaption></figure>
     </div>
+  </section>
+
+  <section class="faq" aria-label="Vanliga frågor">
+    <h2>Vanliga frågor</h2>
+    <details><summary>Måste jag vara vältränad för att börja?</summary><p>Nej. Du behöver inte vara vältränad – det blir du av att träna hos oss. Alla pass anpassas efter din nivå.</p></details>
+    <details><summary>Vad är introkursen?</summary><p>Introkursen tar ca 2 timmar och görs individuellt eller i grupp, som du vill. Där lär du dig rörelserna och upplägget så att du kan hänga med på passen tryggt. Med erbjudandet får du 50&nbsp;% rabatt. Har du tränat Funktionell fitness eller CrossFit tidigare behöver du ingen introkurs.</p></details>
+    <details><summary>Hur länge gäller erbjudandet?</summary><p>Erbjudandet gäller för nya medlemskap på 12 månader som tecknas senast 25 december.</p></details>
+    <details><summary>Vilken uppsägningstid har ett löpande medlemskap?</summary><p>Ett löpande medlemskap har 2 månaders uppsägningstid.</p></details>
+    <details><summary>Var ligger ni och kan jag parkera?</summary><p>Vi ligger i Hedefors industriområde i Stenkullen, Hedeforsvägen 9, Hus 413. Det finns gott om parkering. <a href="https://www.google.com/maps/search/?api=1&amp;query=Lerumsboxen%2C+Hedeforsv%C3%A4gen+9%2C+Stenkullen" target="_blank" rel="noopener">Öppna i Google Maps</a></p></details>
   </section>
 </main>
 
@@ -244,7 +306,7 @@
 <footer>
   <strong>Lerumsboxen AB</strong><br>
   Hedeforsvägen 9, Hus 413<br>
-  443 61 Stenkullen<br>
+  443 61 Stenkullen · Gott om parkering<br>
   Org.nr 559456-9567<br>
   <a href="#" id="cookieSettings">Cookieinställningar</a>
 </footer>
@@ -377,7 +439,9 @@
       form.style.display = 'none';
       document.getElementById('stickyCta').classList.remove('show');
       document.querySelector('.points').style.display = 'none';
-      document.getElementById('done').style.display = 'block';
+      const doneEl = document.getElementById('done');
+      doneEl.style.display = 'block';
+      doneEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
       if (typeof gtag === 'function') gtag('event', 'generate_lead', { method: 'konsultation' });
       if (typeof fbq === 'function') fbq('track', 'Lead', { content_name: 'Konsultation 12 mån' }, { eventID: eventId });
     } catch (ex) {
