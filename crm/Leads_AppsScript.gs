@@ -883,6 +883,7 @@ function json_(obj) {
 function sendMetaLead_(id, lead, d, testCode) {
   var token = PropertiesService.getScriptProperties().getProperty('META_CAPI_TOKEN');
   if (!token || !KONFIG.META_PIXEL_ID) return;                 // inte inställt → gör inget
+  if (d.adConsent === false) return;                             // besökaren avböjde marknadsföringscookies
 
   var userData = { client_user_agent: clean_(d.userAgent, 400) };
   if (d.fbp) userData.fbp = clean_(d.fbp, 200);
