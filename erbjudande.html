@@ -114,19 +114,6 @@
   footer a { color: var(--muted); }
   .rating { display: inline-flex; align-items: center; gap: .4rem; font-size: .85rem; color: #d4d4d8; margin-bottom: .6rem; }
   .rating .stars { color: #fbbf24; letter-spacing: .05em; }
-  .deadline { display: inline-block; margin-top: .6rem; font-size: .85rem; font-weight: 600; color: #fff; background: rgba(232,0,29,.18); border: 1px solid var(--red); border-radius: 999px; padding: .2rem .7rem; }
-  .prices { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.1rem 1.25rem; margin-bottom: 1.25rem; }
-  .prices h2, .coach h2, .faq h2 { font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: 1.5rem; letter-spacing: .02em; margin-bottom: .6rem; }
-  .prices table { width: 100%; border-collapse: collapse; font-size: .92rem; }
-  .prices td { padding: .45rem 0; border-top: 1px solid var(--border); }
-  .prices td:last-child { text-align: right; white-space: nowrap; }
-  .prices s { color: var(--muted); margin-right: .35rem; }
-  .prices b { color: #fff; }
-  .prices .note { font-size: .8rem; color: var(--muted); margin-top: .6rem; }
-  .coach { display: flex; gap: 1rem; align-items: center; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1rem 1.25rem; margin-bottom: 1.25rem; }
-  .coach img { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; flex: none; border: 2px solid var(--red); }
-  .coach h2 { margin-bottom: .2rem; font-size: 1.35rem; }
-  .coach p { font-size: .9rem; color: #d4d4d8; }
   .faq { margin-top: 2rem; }
   .faq details { background: var(--card); border: 1px solid var(--border); border-radius: 10px; margin-bottom: .5rem; }
   .faq summary { cursor: pointer; padding: .85rem 1rem; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 1rem; }
@@ -139,6 +126,27 @@
   .done .steps li { counter-increment: s; display: flex; gap: .7rem; color: #d4d4d8; font-size: .95rem; }
   .done .steps li::before { content: counter(s); flex: none; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--red); color: #fff; font-weight: 700; display: grid; place-items: center; font-size: .85rem; }
   .done .where { margin-top: 1.25rem; font-size: .85rem; color: var(--muted); }
+  h1, h2, h3 { text-wrap: balance; }
+  p, li { text-wrap: pretty; }
+  .offer h3 { font-size: .8rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 1.1rem 0 .35rem; }
+  .price-list { list-style: none; }
+  .price-list li { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: .55rem 0; border-top: 1px solid var(--border); }
+  .price-list .pname { font-weight: 600; }
+  .price-list .pname small { display: block; font-weight: 400; font-size: .8rem; color: var(--muted); }
+  .price-list .pval { text-align: right; white-space: nowrap; }
+  .price-list b { font-size: 1.1rem; color: #fff; }
+  .price-list s { display: block; font-size: .8rem; color: var(--muted); }
+  .offer .terms { border-top: 1px solid var(--border); padding-top: .75rem; }
+  .coach { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.1rem 1.25rem; margin-bottom: 1.25rem; }
+  .coach-head { display: flex; gap: .9rem; align-items: center; margin-bottom: .9rem; }
+  .coach img { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; flex: none; border: 2px solid var(--red); }
+  .coach h2, .faq h2, .form-title { font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: 1.6rem; line-height: 1.05; letter-spacing: .02em; }
+  .coach .role { color: var(--muted); font-size: .9rem; }
+  .coach .points { margin: 0; }
+  .form-title { margin-bottom: 1rem; }
+  .faq h2 { margin-bottom: .75rem; }
+  .terms li, .points li { position: relative; padding-left: 1.1rem; }
+  .terms li::before, .points li::before { position: absolute; left: 0; margin: 0; }
 </style>
 <!-- Meta Pixel: laddas först när besökaren godkänt marknadsföringscookies -->
 <script>
@@ -163,55 +171,52 @@
     <div class="brand">LERUMSBOXEN</div>
     <div class="rating" aria-label="Betyg 5,0 av 5 på Google, 21 recensioner"><span class="stars">★★★★★</span> 5,0 på Google · 21 recensioner</div>
     <h1>Boka en gratis konsultation</h1>
-    <p class="sub">Just nu: 20&nbsp;% rabatt på träningen och 50&nbsp;% på introkursen när du blir medlem på 12 månader.</p>
-    <span class="deadline">Gäller t.o.m. 25 december</span>
-    <p class="levels">Träning för alla nivåer – ingen förkunskap krävs</p>
-    <p class="lead">Vi pratar om dina mål och hittar träningen som passar dig – Funktionell Fitness, Hyrox och PT med 15 års erfarenhet.</p>
+    <p class="sub">Vi går igenom dina mål och hittar träningen som passar dig – Funktionell Fitness, Hyrox eller PT.</p>
+    <p class="lead">Nybörjare som erfaren – ingen förkunskap krävs.</p>
     <a class="cta" href="#leadForm">Boka gratis konsultation<small>Tar under en minut · Helt utan förpliktelser</small></a>
   </div>
 </header>
 
 <main>
   <section class="offer" id="offer">
-    <span class="offer-tag">Erbjudande · t.o.m. 25 december</span>
-    <h2>Blir du medlem på 12 månader får du</h2>
+    <span class="offer-tag">Erbjudande t.o.m. 25 december</span>
+    <h2>Bli medlem på 12 månader</h2>
     <div class="deals">
-      <div class="deal"><div class="pct">20 %</div><div class="what">rabatt på träningen – både Hyrox och Funktionell Fitness</div></div>
-      <div class="deal"><div class="pct">50 %</div><div class="what">rabatt på introkursen</div></div>
+      <div class="deal"><div class="pct">−20 %</div><div class="what">på träningen</div></div>
+      <div class="deal"><div class="pct">−50 %</div><div class="what">på introkursen</div></div>
     </div>
+
+    <h3>Ditt pris per månad</h3>
+    <ul class="price-list">
+      <li><span class="pname">Funktionell Fitness</span><span class="pval"><b>768 kr</b><s>960 kr</s></span></li>
+      <li><span class="pname">Hyrox</span><span class="pval"><b>548 kr</b><s>685 kr</s></span></li>
+      <li><span class="pname">Hybrid <small>FF + Hyrox</small></span><span class="pval"><b>960 kr</b><s>1 200 kr</s></span></li>
+    </ul>
+
     <ul class="terms">
-      <li>Gäller nya medlemmar. Har du varit medlem tidigare gäller erbjudandet om det har gått minst 12 månader sedan ditt senaste medlemskap</li>
-      <li>Betalas månadsvis</li>
-      <li>Gäller för nya medlemskap som tecknas senast 25 december</li>
-      <li>Har du tränat Funktionell fitness eller CrossFit tidigare behöver du ingen introkurs</li>
+      <li>Gäller nya medlemmar – eller om det gått minst 12 månader sedan ditt senaste medlemskap</li>
+      <li>Betalas månadsvis · tecknas senast 25 december</li>
+      <li>Tränat Funktionell fitness eller CrossFit förut? Då behövs ingen introkurs</li>
     </ul>
   </section>
 
-  <section class="prices" aria-label="Priser med erbjudandet">
-    <h2>Ditt pris med 12 månader</h2>
-    <table>
-      <tr><td>Funktionell Fitness</td><td><s>960 kr</s><b>768 kr/mån</b></td></tr>
-      <tr><td>Hyrox</td><td><s>685 kr</s><b>548 kr/mån</b></td></tr>
-      <tr><td>Hybrid (FF + Hyrox)</td><td><s>1 200 kr</s><b>960 kr/mån</b></td></tr>
-    </table>
-    <p class="note">Med 20&nbsp;% rabatt på ordinarie 12-månaderspris. Vill du hellre ha ett löpande medlemskap går det också bra – vi går igenom alternativen på konsultationen.</p>
-  </section>
-
-  <ul class="points">
-    <li>Konsultationen är kostnadsfri och utan förpliktelser</li>
-    <li>Vi kontaktar dig oftast inom ett dygn</li>
-    <li>Nybörjare som erfaren – vi anpassar träningen efter dig</li>
-  </ul>
-
   <section class="coach">
-    <img src="bilder/calle.jpg" alt="Calle Centerlund, Head Coach på Lerumsboxen" width="84" height="84" loading="lazy">
-    <div>
-      <h2>Du pratar med Calle</h2>
-      <p>Calle Centerlund, Head Coach. Han går igenom dina mål och hjälper dig hitta rätt upplägg.</p>
+    <div class="coach-head">
+      <img src="bilder/calle.jpg" alt="Calle Centerlund, Head Coach på Lerumsboxen" width="72" height="72" loading="lazy">
+      <div>
+        <h2>Du pratar med Calle</h2>
+        <p class="role">Calle Centerlund · Head Coach</p>
+      </div>
     </div>
+    <ul class="points">
+      <li>Kostnadsfritt och utan förpliktelser</li>
+      <li>Vi hör av oss oftast inom ett dygn</li>
+      <li>Upplägget anpassas efter dig och dina mål</li>
+    </ul>
   </section>
 
   <form id="leadForm" novalidate>
+    <h2 class="form-title">Boka din konsultation</h2>
     <div class="error" id="err" role="alert"></div>
 
     <div class="field">
@@ -288,7 +293,7 @@
     <details><summary>Måste jag vara vältränad för att börja?</summary><p>Nej. Du behöver inte vara vältränad – det blir du av att träna hos oss. Alla pass anpassas efter din nivå.</p></details>
     <details><summary>Vad är introkursen?</summary><p>Introkursen tar ca 2 timmar och görs individuellt eller i grupp, som du vill. Där lär du dig rörelserna och upplägget så att du kan hänga med på passen tryggt. Med erbjudandet får du 50&nbsp;% rabatt. Har du tränat Funktionell fitness eller CrossFit tidigare behöver du ingen introkurs.</p></details>
     <details><summary>Hur länge gäller erbjudandet?</summary><p>Erbjudandet gäller för nya medlemskap på 12 månader som tecknas senast 25 december.</p></details>
-    <details><summary>Vilken uppsägningstid har ett löpande medlemskap?</summary><p>Ett löpande medlemskap har 2 månaders uppsägningstid.</p></details>
+    <details><summary>Vilken uppsägningstid har ett löpande medlemskap?</summary><p>Ett löpande medlemskap har 2 månaders bindnings- och uppsägningstid.</p></details>
     <details><summary>Var ligger ni och kan jag parkera?</summary><p>Vi ligger i Hedefors industriområde i Stenkullen, Hedeforsvägen 9, Hus 413. Det finns gott om parkering. <a href="https://www.google.com/maps/search/?api=1&amp;query=Lerumsboxen%2C+Hedeforsv%C3%A4gen+9%2C+Stenkullen" target="_blank" rel="noopener">Öppna i Google Maps</a></p></details>
   </section>
 </main>
