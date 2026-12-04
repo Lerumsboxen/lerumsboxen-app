@@ -3055,7 +3055,7 @@ function showPage(id, goingBack) {
   if (id === 'log') { switchLogTab(currentLogTab); }
   if (id === 'prs') renderPRs();
   if (id === 'movements') renderMovements();
-  if (id === 'sync') { updateSyncSummary(); populateSlidesWeekSelect(); }
+  if (id === 'sync') { updateSyncSummary(); populateSlidesWeekSelect(); loadSlidesConfig(); }
 }
 
 // ===== DASHBOARD SECTION SELECTOR =====
@@ -13818,17 +13818,20 @@ async function saveStripeConfig() {
   }
 }
 
-async function saveSlidesConfig() {
+function saveSlidesConfig() {
   const url    = (document.getElementById('slidesWebhookUrl')?.value || '').trim();
   const secret = (document.getElementById('slidesWebhookSecret')?.value || '').trim();
   const statusEl = document.getElementById('slidesStatus');
-  if (statusEl) { statusEl.textContent = 'Sparar…'; statusEl.style.color = 'var(--muted)'; }
-  try {
-    await xhrPost(APPS_SCRIPT_URL, { action: 'saveSlidesConfig', slidesWebhookUrl: url, slidesWebhookSecret: secret });
-    if (statusEl) { statusEl.textContent = '✓ Sparat'; statusEl.style.color = 'var(--success)'; }
-  } catch(e) {
-    if (statusEl) { statusEl.textContent = 'Fel: ' + e.message; statusEl.style.color = '#f87171'; }
-  }
+  if (url) localStorage.setItem('lerums_slides_url', url);
+  if (secret) localStorage.setItem('lerums_slides_secret', secret);
+  if (statusEl) { statusEl.textContent = '✓ Sparat'; statusEl.style.color = 'var(--success)'; setTimeout(() => { if (statusEl) statusEl.textContent = ''; }, 2000); }
+}
+
+function loadSlidesConfig() {
+  const urlEl = document.getElementById('slidesWebhookUrl');
+  const secEl = document.getElementById('slidesWebhookSecret');
+  if (urlEl) { const v = localStorage.getItem('lerums_slides_url'); if (v) urlEl.value = v; }
+  if (secEl) { const v = localStorage.getItem('lerums_slides_secret'); if (v) secEl.value = v; }
 }
 
 // ===== KOSTSCHEMA =====
@@ -14574,10 +14577,21 @@ async function triggerWeeklySlides() {
   const btn = document.getElementById('createSlidesBtn');
   const statusEl = document.getElementById('slidesStatus');
   const isoMonday = document.getElementById('slidesWeekSelect')?.value || null;
+  const webhookUrl = (document.getElementById('slidesWebhookUrl')?.value || localStorage.getItem('lerums_slides_url') || '').trim();
+  const secret    = (document.getElementById('slidesWebhookSecret')?.value || localStorage.getItem('lerums_slides_secret') || '').trim();
+  if (!webhookUrl) {
+    if (statusEl) { statusEl.textContent = 'Fyll i Web App URL först och spara.'; statusEl.style.color = '#f87171'; }
+    return;
+  }
   if (btn) { btn.disabled = true; btn.textContent = '⏳ Skapar…'; }
   if (statusEl) { statusEl.textContent = 'Bygger presentation, vänta…'; statusEl.style.color = 'var(--muted)'; }
   try {
-    const data = await xhrPost(APPS_SCRIPT_URL, { action: 'triggerWeeklySlides', isoMonday });
+    const res = await fetch(webhookUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ secret, isoMonday })
+    });
+    const data = await res.json();
     if (data.ok && data.url) {
       if (statusEl) {
         const existed = data.existed ? ' (presentationen fanns redan)' : '';
