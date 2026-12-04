@@ -314,6 +314,7 @@
   .btn-icon { padding: 0.55rem 0.7rem; }
 
   /* INPUTS */
+  textarea { overflow: hidden; resize: none; }
   input, select, textarea {
     background: var(--card2);
     border: 1px solid var(--border);
@@ -3180,7 +3181,7 @@ const DASH_SECTIONS = {
         })() : ''}
       </div>` : (prog ? '' : '<div style="color:var(--muted);font-size:0.82rem;text-align:center;padding:1rem 0;">No program for this day — try syncing.</div>')}
       ${prog && prog.club ? `
-      <div style="background:var(--card);border:1px solid rgba(167,139,250,0.4);border-radius:6px;padding:1rem;margin-bottom:0.75rem;">
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:6px;padding:1rem;margin-bottom:0.75rem;">
         <div style="font-family:'Bebas Neue';font-size:1rem;letter-spacing:0.08em;color:#a78bfa;margin-bottom:0.5rem;">Club Series Simulation</div>
         <div class="program-section-text" style="margin-bottom:0.5rem;">${enrichProgramText(prog.club)}</div>
         <button data-log="club" style="font-family:'Barlow Condensed';font-weight:700;font-size:0.72rem;letter-spacing:0.1em;text-transform:uppercase;background:#7c3aed;color:#fff;border:none;border-radius:3px;padding:0.3rem 0.65rem;cursor:pointer;">+ WORKOUT</button>
@@ -4670,6 +4671,7 @@ function editWod(id) {
   const editType = wod.type === 'strength' ? 'other' : (wod.type || 'fortime');
   document.getElementById('wodType').value  = editType;
   document.getElementById('wodDesc').value  = wod.desc || '';
+  autoResize(document.getElementById('wodDesc'));
   document.getElementById('wodScore').value = wod.score || '';
   document.getElementById('wodRx').value    = wod.rx || 'rx';
   document.getElementById('wodNotes').value = wod.notes || '';
@@ -5444,6 +5446,7 @@ function logFromProgram(type) {
     document.getElementById('wodNotes').value = '';
     document.getElementById('wodType').value = detectWodType(workoutText);
     openWodModalDisplay();
+    autoResize(document.getElementById('wodDesc'));
     onWodTypeChange(true);
   }
 
@@ -5467,6 +5470,7 @@ function logFromProgram(type) {
     document.getElementById('wodScore').value = '';
     document.getElementById('wodNotes').value = 'Club Series Simulation';
     openWodModalDisplay();
+    autoResize(document.getElementById('wodDesc'));
   }
 
   if (type === 'hyrox') {
@@ -5476,6 +5480,7 @@ function logFromProgram(type) {
     document.getElementById('wodScore').value = '';
     document.getElementById('wodNotes').value = 'Hyrox session';
     openWodModalDisplay();
+    autoResize(document.getElementById('wodDesc'));
   }
 
   if (type === 'endurance') {
@@ -6089,7 +6094,14 @@ function onWodTypeChange(fromProgram) {
   }
 }
 
+function autoResize(el) {
+  if (!el) return;
+  el.style.height = 'auto';
+  el.style.height = el.scrollHeight + 'px';
+}
+
 function onWodDescInput() {
+  autoResize(document.getElementById('wodDesc'));
   const type = document.getElementById('wodType')?.value;
   if (type === 'emom') parseEmomFromDesc();
   if (type === 'fortime') parseFortimeFromDesc();
