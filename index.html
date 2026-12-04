@@ -2947,7 +2947,7 @@ function json(obj) {
 <script>
 // ===== STATE =====
 const APP_VERSION = 'v. 1.3.3';
-const IS_STAGING = false;
+const IS_STAGING = location.hostname !== 'app.lerumsboxen.com';
 let state = JSON.parse(localStorage.getItem('lerums_state') || 'null') || {
   wods: [],
   prs: [],
