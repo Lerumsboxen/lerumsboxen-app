@@ -18,12 +18,17 @@
 // ===================== KONFIG =====================
 var KONFIG = {
   GYM_NAME:        'Lerumsboxen',
-  NOTIFY_EMAILS:   'info@lerumsboxen.com,calle@lerumsboxen.com',  // kommaseparerat, får mejl vid varje nytt lead
+  NOTIFY_EMAILS:   'calle@lerumsboxen.com,mikael@lerumsboxen.com',  // kommaseparerat, får mejl vid varje nytt lead
   SEND_AUTOREPLY:  true,                   // startvärde för bekräftelsemejlet – slås av/på och redigeras sedan i CRM-appen (✉ Utskick)
   AUTOREPLY_FROM_NAME: 'Lerumsboxen',
   REMINDER_HOUR:   8,                      // daglig påminnelse kl 08
   RETENTION_MONTHS: 12,                    // avslutade leads anonymiseras efter X månader (GDPR)
   MIN_FILL_SECONDS: 5,                     // spamskydd: formulär ifyllt snabbare än så = bot
+
+  // --- Meta Conversions API (skickar varje lead direkt till Meta) ---
+  // Token sparas INTE här utan i Projektinställningar → Skriptegenskaper som META_CAPI_TOKEN.
+  META_PIXEL_ID:   '1663730088550791',
+  META_CAPI_SEND_CONTACT: false,           // true = skicka även hashad e-post/telefon (kräver att samtyckestexten nämner Meta)
 
   // --- CRM-appen ---
   CRM_APP_URL:     'https://app.lerumsboxen.com/crm/', // CRM-appens adress (används i mejlen)
@@ -31,7 +36,7 @@ var KONFIG = {
   // plus de Google-konton som står här (kommaseparerat), t.ex. som reserv om registret inte går att läsa.
   MEMBERS_SPREADSHEET_ID: '',            // ID för medlemsappens kalkylark (delen mellan /d/ och /edit i adressen)
   MEMBERS_SHEET:   'Members',
-  CRM_USERS:       '',
+  CRM_USERS:       'centerlund@gmail.com,mickestrand80@gmail.com',
   // OAuth-klient för "Logga in med Google" (samma som medlemsappen). Måste ha https://app.lerumsboxen.com som godkänt ursprung.
   GOOGLE_CLIENT_ID: '731937673278-t86r292b49833pq4l5npptfo9bcfaipk.apps.googleusercontent.com',
   NO_ANSWER_DAYS:  3,                      // mejla SMS-förslag när leadet inte svarat på X dagar
@@ -165,6 +170,7 @@ function doPost(e) {
 
     // --- Mejl (fel här ska inte fälla anmälan) ---
     try { notifyStaff_(id, lead); } catch (err) { console.error('notifyStaff', err); }
+    try { sendMetaLead_(id, lead, d); } catch (err) { console.error('metaCapi', err); }
     if (lead.epost && getAutoReply_().enabled) {
       try { autoReply_(lead); } catch (err) { console.error('autoReply', err); }
     }
@@ -868,4 +874,63 @@ function columnLetter_(n) {
 
 function json_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+
+// ===================== META CONVERSIONS API =====================
+// Skickar Lead-händelsen från servern med samma event_id som pixeln i webbläsaren,
+// så att Meta räknar den en gång men får med leads som pixeln missar (annonsblockerare, iOS m.m.).
+function sendMetaLead_(id, lead, d, testCode) {
+  var token = PropertiesService.getScriptProperties().getProperty('META_CAPI_TOKEN');
+  if (!token || !KONFIG.META_PIXEL_ID) return;                 // inte inställt → gör inget
+  if (d.adConsent === false) return;                             // besökaren avböjde marknadsföringscookies
+
+  var userData = { client_user_agent: clean_(d.userAgent, 400) };
+  if (d.fbp) userData.fbp = clean_(d.fbp, 200);
+  if (d.fbc) userData.fbc = clean_(d.fbc, 400);
+  userData.external_id = [sha256_('lead-' + id)];
+  if (KONFIG.META_CAPI_SEND_CONTACT) {
+    if (lead.epost) userData.em = [sha256_(lead.epost.trim().toLowerCase())];
+    var tel = String(lead.telefon || '').replace(/\D/g, '');
+    if (tel) userData.ph = [sha256_(tel.replace(/^0/, '46'))];
+    var parts = String(lead.namn || '').trim().toLowerCase().split(/\s+/);
+    if (parts[0]) userData.fn = [sha256_(parts[0])];
+    if (parts.length > 1) userData.ln = [sha256_(parts[parts.length - 1])];
+  }
+
+  var event = {
+    event_name: 'Lead',
+    event_time: Math.floor(Date.now() / 1000),
+    action_source: 'website',
+    event_id: clean_(d.eventId, 100) || ('lead-' + id),
+    event_source_url: clean_(d.pageUrl, 500) || 'https://app.lerumsboxen.com/erbjudande',
+    user_data: userData,
+    custom_data: { content_name: 'Konsultation 12 mån', lead_source: clean_(lead.kalla, 200) }
+  };
+  var res = UrlFetchApp.fetch('https://graph.facebook.com/v21.0/' + KONFIG.META_PIXEL_ID + '/events', {
+    method: 'post',
+    contentType: 'application/json',
+    payload: JSON.stringify(testCode ? { data: [event], access_token: token, test_event_code: testCode }
+                                     : { data: [event], access_token: token }),
+    muteHttpExceptions: true
+  });
+  var code = res.getResponseCode();
+  if (code !== 200) console.error('metaCapi HTTP ' + code + ': ' + res.getContentText().slice(0, 500));
+  else console.log('metaCapi OK lead #' + id + ' event_id ' + event.event_id);
+}
+
+function sha256_(text) {
+  var bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(text), Utilities.Charset.UTF_8);
+  return bytes.map(function (b) { return ('0' + (b & 0xff).toString(16)).slice(-2); }).join('');
+}
+
+// Testa kopplingen: kopiera testkoden från Events Manager → Testa händelser → Server,
+// klistra in den nedan och kör funktionen från redigeraren. Händelsen syns bara som test.
+function testMetaCapi() {
+  var TESTKOD = 'KLISTRA_IN_TESTKOD';
+  if (!PropertiesService.getScriptProperties().getProperty('META_CAPI_TOKEN')) {
+    throw new Error('META_CAPI_TOKEN saknas i Skriptegenskaper');
+  }
+  sendMetaLead_('test', { namn: 'Test', telefon: '', epost: '', kalla: 'test' },
+                { userAgent: 'Apps Script test', eventId: 'test-' + Date.now() }, TESTKOD);
 }

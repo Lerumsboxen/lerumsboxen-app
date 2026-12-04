@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Kom och träna med oss – Lerumsboxen</title>
-<meta name="description" content="Träning för alla nivåer på Lerumsboxen i Lerum – ingen förkunskap krävs. Lämna dina kontaktuppgifter så ringer vi upp för en kostnadsfri konsultation.">
+<meta name="description" content="Träning för alla nivåer på Lerumsboxen i Lerum – ingen förkunskap krävs. Boka en kostnadsfri konsultation – just nu 20 % rabatt på träningen och 50 % på introkursen vid 12 månaders medlemskap.">
 <meta property="og:title" content="Kom och träna med oss! – Lerumsboxen">
 <meta property="og:description" content="Lämna dina uppgifter så hör vi av oss och hittar rätt träning för dig.">
 <meta property="og:image" content="https://app.lerumsboxen.com/bilder/31.jpg">
@@ -30,7 +30,7 @@
     background: linear-gradient(to bottom, rgba(11,11,13,.35), var(--black) 95%), url('bilder/01.jpg') center 30%/cover;
     padding: 2rem 1.25rem 1.5rem;
   }
-  .hero-inner { max-width: 560px; margin: 0 auto; width: 100%; }
+  .hero-inner { max-width: 520px; margin: 0 auto; width: 100%; }  /* = mains innehållsbredd (560 - 2×1.25rem) */
   .brand { font-family: 'Bebas Neue', sans-serif; letter-spacing: .08em; font-size: 1.1rem; color: var(--red); }
   h1 { font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: clamp(2.4rem, 8vw, 3.4rem); line-height: 1; letter-spacing: .02em; margin: .25rem 0 .5rem; }
   .sub { font-weight: 600; font-size: 1.08rem; color: #fff; max-width: 40ch; margin-bottom: .5rem; }
@@ -92,75 +92,131 @@
   .mosaic figure:hover img { transform: scale(1.03); }
   .mosaic figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 1.6rem .75rem .6rem; font-weight: 600; font-size: .9rem;
                        background: linear-gradient(transparent, rgba(0,0,0,.75)); }
-  footer { text-align: center; color: var(--muted); font-size: .85rem; line-height: 1.6; padding: 0 1rem 2.5rem; }
+  .cta { display: block; text-align: center; text-decoration: none; font-family: 'Bebas Neue', sans-serif; font-size: 1.45rem; letter-spacing: .06em;
+         background: var(--red); color: #fff; border-radius: 10px; padding: .85rem 1rem; margin-top: 1rem; }
+  .cta:hover { background: var(--red-dark); }
+  .cta small { display: block; font-family: 'Barlow', sans-serif; font-size: .8rem; letter-spacing: 0; font-weight: 500; opacity: .9; margin-top: -.1rem; }
+  .sticky-cta { position: fixed; left: .75rem; right: .75rem; bottom: calc(.75rem + env(safe-area-inset-bottom)); z-index: 20; display: none;
+                text-align: center; text-decoration: none; font-family: 'Bebas Neue', sans-serif; font-size: 1.35rem; letter-spacing: .06em;
+                background: var(--red); color: #fff; border-radius: 10px; padding: .8rem 1rem; box-shadow: 0 6px 24px rgba(0,0,0,.55); }
+  .sticky-cta.show { display: block; }
+  @media (min-width: 900px) { .sticky-cta.show { display: none; } }
+  .cookie { position: fixed; left: .75rem; right: .75rem; bottom: calc(.75rem + env(safe-area-inset-bottom)); z-index: 30; max-width: 560px; margin: 0 auto;
+            background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1rem 1.1rem; box-shadow: 0 8px 30px rgba(0,0,0,.6); display: none; }
+  .cookie.show { display: block; }
+  .cookie p { font-size: .88rem; color: #d4d4d8; margin-bottom: .75rem; }
+  .cookie .btns { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+  .cookie button { margin: 0; font-size: 1.1rem; padding: .6rem .5rem; }
+  .cookie button.secondary { background: var(--card2); border: 1px solid var(--border); }
+  .cookie button.secondary:hover { background: #26262c; }
+  footer { text-align: center; color: var(--muted); font-size: .85rem; line-height: 1.6; padding: 0 1rem 6rem; }
   footer strong { color: #d4d4d8; font-weight: 600; }
   footer a { color: var(--muted); }
+  .rating { display: inline-flex; align-items: center; gap: .4rem; font-size: .85rem; color: #d4d4d8; margin-bottom: .6rem; }
+  .rating .stars { color: #fbbf24; letter-spacing: .05em; }
+  .faq { margin-top: 2rem; }
+  .faq details { background: var(--card); border: 1px solid var(--border); border-radius: 10px; margin-bottom: .5rem; }
+  .faq summary { cursor: pointer; padding: .85rem 1rem; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 1rem; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: '+'; color: var(--red); font-weight: 700; }
+  .faq details[open] summary::after { content: '–'; }
+  .faq details p { padding: 0 1rem .9rem; color: #d4d4d8; font-size: .92rem; }
+  .faq a, .done a { color: #fff; }
+  .done .steps { text-align: left; margin: 1.25rem auto 0; max-width: 360px; display: grid; gap: .6rem; list-style: none; counter-reset: s; }
+  .done .steps li { counter-increment: s; display: flex; gap: .7rem; color: #d4d4d8; font-size: .95rem; }
+  .done .steps li::before { content: counter(s); flex: none; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--red); color: #fff; font-weight: 700; display: grid; place-items: center; font-size: .85rem; }
+  .done .where { margin-top: 1.25rem; font-size: .85rem; color: var(--muted); }
+  h1, h2, h3 { text-wrap: balance; }
+  p, li { text-wrap: pretty; }
+  .offer h3 { font-size: .8rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 1.1rem 0 .35rem; }
+  .price-list { list-style: none; }
+  .price-list li { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: .55rem 0; border-top: 1px solid var(--border); }
+  .price-list .pname { font-weight: 600; }
+  .price-list .pname small { display: block; font-weight: 400; font-size: .8rem; color: var(--muted); }
+  .price-list .pval { text-align: right; white-space: nowrap; }
+  .price-list b { font-size: 1.1rem; color: #fff; }
+  .price-list s { display: block; font-size: .8rem; color: var(--muted); }
+  .offer .terms { border-top: 1px solid var(--border); padding-top: .75rem; }
+  .coach { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.1rem 1.25rem; margin-bottom: 1.25rem; }
+  .coach-head { display: flex; gap: .9rem; align-items: center; margin-bottom: .9rem; }
+  .coach img { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; flex: none; border: 2px solid var(--red); }
+  .coach h2, .faq h2, .form-title { font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: 1.6rem; line-height: 1.05; letter-spacing: .02em; }
+  .coach .role { color: var(--muted); font-size: .9rem; }
+  .coach .points { margin: 0; }
+  .form-title { margin-bottom: 1rem; }
+  .faq h2 { margin-bottom: .75rem; }
+  .terms li, .points li { position: relative; padding-left: 1.1rem; }
+  .terms li::before, .points li::before { position: absolute; left: 0; margin: 0; }
 </style>
-<!-- Meta Pixel Code -->
+<!-- Meta Pixel: laddas först när besökaren godkänt marknadsföringscookies -->
 <script>
-!function(f,b,e,v,n,t,s)
-{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-n.queue=[];t=b.createElement(e);t.async=!0;
-t.src=v;s=b.getElementsByTagName(e)[0];
-s.parentNode.insertBefore(t,s)}(window, document,'script',
-'https://connect.facebook.net/en_US/fbevents.js');
-fbq('init', '1663730088550791');
-fbq('track', 'PageView');
+  window.LB_PIXEL_ID = '1663730088550791';
+  window.lbLoadPixel = function () {
+    if (window.fbq) return;
+    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', window.LB_PIXEL_ID);
+    fbq('track', 'PageView');
+  };
+  window.lbConsent = function () { try { return localStorage.getItem('lb_cookie_consent'); } catch (_) { return null; } };
+  if (window.lbConsent() === 'granted') window.lbLoadPixel();
 </script>
-<noscript><img height="1" width="1" style="display:none"
-src="https://www.facebook.com/tr?id=1663730088550791&ev=PageView&noscript=1"
-/></noscript>
-<!-- End Meta Pixel Code -->
 </head>
 <body>
 
 <header class="hero">
   <div class="hero-inner">
     <div class="brand">LERUMSBOXEN</div>
-    <h1>Kom och träna med oss!</h1>
-    <p class="sub">15 års erfarenhet av skräddarsydd träning, Funktionell Fitness, Hyrox och PT.</p>
-    <p class="levels">Träning för alla nivåer – ingen förkunskap krävs</p>
-    <p class="lead">Lämna dina uppgifter så hör vi av oss. Vi pratar om dina mål och hittar träningen som passar dig.</p>
+    <div class="rating" aria-label="Betyg 5,0 av 5 på Google"><span class="stars">★★★★★</span> 5,0 på Google</div>
+    <h1>Boka en gratis konsultation</h1>
+    <p class="sub">Vi går igenom dina mål och hittar träningen som passar dig – Funktionell Fitness, Hyrox eller PT.</p>
+    <p class="lead">Nybörjare som erfaren – ingen förkunskap krävs.</p>
+    <a class="cta" href="#leadForm">Boka gratis konsultation<small>Tar under en minut · Helt utan förpliktelser</small></a>
   </div>
 </header>
 
 <main>
   <section class="offer" id="offer">
-    <span class="offer-tag">Erbjudande</span>
-    <h2>Teckna dig på 12 månader</h2>
+    <span class="offer-tag">Erbjudande t.o.m. 25 december</span>
+    <h2>Bli medlem på 12 månader</h2>
     <div class="deals">
-      <div class="deal"><div class="pct">20 %</div><div class="what">rabatt på träningen – både Hyrox och Funktionell Fitness</div></div>
-      <div class="deal"><div class="pct">50 %</div><div class="what">rabatt på introkursen</div></div>
+      <div class="deal"><div class="pct">−20 %</div><div class="what">på träningen</div></div>
+      <div class="deal"><div class="pct">−50 %</div><div class="what">på introkursen</div></div>
     </div>
+
+    <h3>Ditt pris per månad</h3>
+    <ul class="price-list">
+      <li><span class="pname">Funktionell Fitness</span><span class="pval"><b>768 kr</b><s>960 kr</s></span></li>
+      <li><span class="pname">Hyrox</span><span class="pval"><b>548 kr</b><s>685 kr</s></span></li>
+      <li><span class="pname">Hybrid <small>FF + Hyrox</small></span><span class="pval"><b>960 kr</b><s>1 200 kr</s></span></li>
+    </ul>
+
     <ul class="terms">
-      <li>Gäller nya medlemmar. Har du varit medlem tidigare gäller erbjudandet om det har gått minst 12 månader sedan ditt senaste medlemskap</li>
-      <li>Betalas månadsvis</li>
-      <li>Har du tränat Funktionell fitness eller CrossFit tidigare behöver du ingen introkurs</li>
+      <li>Gäller nya medlemmar – eller om det gått minst 12 månader sedan ditt senaste medlemskap</li>
+      <li>Betalas månadsvis · tecknas senast 25 december</li>
+      <li>Tränat Funktionell fitness eller CrossFit förut? Då behövs ingen introkurs</li>
     </ul>
   </section>
 
-  <section class="gallery" aria-label="Bilder från Lerumsboxen">
-    <h2>Livet i boxen</h2>
-    <div class="mosaic">
-      <figure class="wide"><img src="bilder/31.jpg" alt="Coachat gruppass i Lerumsboxen" width="1400" height="933"><figcaption>Coachade pass i grupp</figcaption></figure>
-      <figure><img src="bilder/21.jpg" alt="Glad medlem mitt i ett pass" loading="lazy" width="600" height="900"><figcaption>Pepp och glädje</figcaption></figure>
-      <figure><img src="bilder/36.jpg" alt="Medlem som tränar funktionell fitness" loading="lazy" width="600" height="900"><figcaption>Funktionell Fitness</figcaption></figure>
-      <figure><img src="bilder/hyrox.jpg" alt="Medlem som gör utfall med sandbag på Hyrox-banan" loading="lazy" width="600" height="884"><figcaption>Hyrox</figcaption></figure>
-      <figure><img src="bilder/10.jpg" alt="Coach med en medlem" loading="lazy" width="600" height="900"><figcaption>Personlig träning</figcaption></figure>
-      <figure><img src="bilder/gemenskap.jpg" alt="Medlemmar som tränar tillsammans med hantlar" loading="lazy" width="600" height="900"><figcaption>Gemenskap</figcaption></figure>
-      <figure><img src="bilder/15.jpg" alt="Medlemmar som tränar med hantlar" loading="lazy" width="600" height="900"><figcaption>För alla nivåer</figcaption></figure>
+  <section class="coach">
+    <div class="coach-head">
+      <img src="bilder/calle.jpg" alt="Calle Centerlund, Head Coach på Lerumsboxen" width="72" height="72" loading="lazy">
+      <div>
+        <h2>Du pratar med Calle</h2>
+        <p class="role">Calle Centerlund · Head Coach</p>
+      </div>
     </div>
+    <ul class="points">
+      <li>Kostnadsfritt och utan förpliktelser</li>
+      <li>Vi hör av oss oftast inom ett dygn</li>
+      <li>Upplägget anpassas efter dig och dina mål</li>
+    </ul>
   </section>
 
-  <ul class="points">
-    <li>Konsultationen är kostnadsfri och utan förpliktelser</li>
-    <li>Vi kontaktar dig oftast inom ett dygn</li>
-    <li>Nybörjare som erfaren – vi anpassar träningen efter dig</li>
-  </ul>
-
   <form id="leadForm" novalidate>
+    <h2 class="form-title">Boka din konsultation</h2>
     <div class="error" id="err" role="alert"></div>
 
     <div class="field">
@@ -180,17 +236,6 @@ src="https://www.facebook.com/tr?id=1663730088550791&ev=PageView&noscript=1"
     </div>
     <p class="hint" style="margin:-.6rem 0 1rem">Fyll i telefon, e-post eller båda.</p>
 
-    <div class="field">
-      <label for="interest">Vad är du intresserad av?</label>
-      <select id="interest" name="interest">
-        <option value="">Välj…</option>
-        <option>Funktionell fitness / CrossFit</option>
-        <option>Weightlifting (tyngdlyftning)</option>
-        <option>Individuellt program / personlig träning</option>
-        <option>Rehab</option>
-        <option>Vet inte än – vill ha råd</option>
-      </select>
-    </div>
 
     <div class="field">
       <label id="expLabel">Har du tränat Funktionell fitness / CrossFit tidigare?</label>
@@ -201,20 +246,7 @@ src="https://www.facebook.com/tr?id=1663730088550791&ev=PageView&noscript=1"
       <p class="exp-note" id="expNote"></p>
     </div>
 
-    <div class="field">
-      <label for="contactTime">När passar det bäst att nå dig? <span class="opt">(valfritt)</span></label>
-      <select id="contactTime" name="contactTime">
-        <option value="">Spelar ingen roll</option>
-        <option>Förmiddag</option>
-        <option>Eftermiddag</option>
-        <option>Kväll</option>
-      </select>
-    </div>
 
-    <div class="field">
-      <label for="message">Berätta gärna lite om dig <span class="opt">(valfritt)</span></label>
-      <textarea id="message" name="message" maxlength="2000" placeholder="Mål, tidigare träning, skador vi bör känna till…"></textarea>
-    </div>
 
     <div class="hp" aria-hidden="true">
       <label for="website">Lämna tomt</label>
@@ -233,16 +265,54 @@ src="https://www.facebook.com/tr?id=1663730088550791&ev=PageView&noscript=1"
   </form>
 
   <div class="done" id="done" role="status">
-    <h2>Tack!</h2>
-    <p>Vi har fått dina uppgifter och hör av oss så snart vi kan.</p>
+    <h2>Tack – vi har fått din förfrågan!</h2>
+    <p>Vi återkopplar så snart vi kan med ett sms för uppföljning.</p>
+    <ol class="steps">
+      <li>Du får ett sms från oss – håll utkik i telefonen</li>
+      <li>I sms:et väljer du hur du vill att vi följer upp erbjudandet</li>
+      <li>Vi går igenom dina mål och hittar rätt upplägg – helt utan förpliktelser</li>
+    </ol>
+    <p class="where">Lerumsboxen · Hedeforsvägen 9, Hus 413, Stenkullen · Gott om parkering</p>
   </div>
+
+  <section class="gallery" style="margin-top:2rem" aria-label="Bilder från Lerumsboxen">
+    <h2>Livet i boxen</h2>
+    <div class="mosaic">
+      <figure class="wide"><img src="bilder/31.jpg" alt="Coachat gruppass i Lerumsboxen" width="1400" height="933"><figcaption>Coachade pass i grupp</figcaption></figure>
+      <figure><img src="bilder/21.jpg" alt="Glad medlem mitt i ett pass" loading="lazy" width="600" height="900"><figcaption>Pepp och glädje</figcaption></figure>
+      <figure><img src="bilder/36.jpg" alt="Medlem som tränar funktionell fitness" loading="lazy" width="600" height="900"><figcaption>Funktionell Fitness</figcaption></figure>
+      <figure><img src="bilder/hyrox.jpg" alt="Medlem som gör utfall med sandbag på Hyrox-banan" loading="lazy" width="600" height="884"><figcaption>Hyrox</figcaption></figure>
+      <figure><img src="bilder/10.jpg" alt="Coach med en medlem" loading="lazy" width="600" height="900"><figcaption>Personlig träning</figcaption></figure>
+      <figure><img src="bilder/gemenskap.jpg" alt="Medlemmar som tränar tillsammans med hantlar" loading="lazy" width="600" height="900"><figcaption>Gemenskap</figcaption></figure>
+      <figure><img src="bilder/15.jpg" alt="Medlemmar som tränar med hantlar" loading="lazy" width="600" height="900"><figcaption>För alla nivåer</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="faq" aria-label="Vanliga frågor">
+    <h2>Vanliga frågor</h2>
+    <details><summary>Måste jag vara vältränad för att börja?</summary><p>Nej. Du behöver inte vara vältränad – det blir du av att träna hos oss. Alla pass anpassas efter din nivå.</p></details>
+    <details><summary>Vad är introkursen?</summary><p>Introkursen tar ca 2 timmar och görs individuellt eller i grupp, som du vill. Där lär du dig rörelserna och upplägget så att du kan hänga med på passen tryggt. Med erbjudandet får du 50&nbsp;% rabatt. Har du tränat Funktionell fitness eller CrossFit tidigare behöver du ingen introkurs.</p></details>
+    <details><summary>Hur länge gäller erbjudandet?</summary><p>Erbjudandet gäller för nya medlemskap på 12 månader som tecknas senast 25 december.</p></details>
+    <details><summary>Var ligger ni och kan jag parkera?</summary><p>Vi ligger i Hedefors industriområde i Stenkullen, Hedeforsvägen 9, Hus 413. Det finns gott om parkering. <a href="https://www.google.com/maps/search/?api=1&amp;query=Lerumsboxen%2C+Hedeforsv%C3%A4gen+9%2C+Stenkullen" target="_blank" rel="noopener">Öppna i Google Maps</a></p></details>
+  </section>
 </main>
+
+<a class="sticky-cta" id="stickyCta" href="#leadForm">Boka gratis konsultation</a>
+
+<div class="cookie" id="cookieBanner" role="dialog" aria-labelledby="cookieText">
+  <p id="cookieText">Vi vill använda cookies från Meta (Facebook/Instagram) för att mäta och förbättra våra annonser. Sidan och formuläret fungerar lika bra om du avböjer.</p>
+  <div class="btns">
+    <button type="button" class="secondary" id="cookieDeny">Endast nödvändiga</button>
+    <button type="button" id="cookieAccept">Godkänn</button>
+  </div>
+</div>
 
 <footer>
   <strong>Lerumsboxen AB</strong><br>
   Hedeforsvägen 9, Hus 413<br>
-  443 61 Stenkullen<br>
-  Org.nr 559456-9567
+  443 61 Stenkullen · Gott om parkering<br>
+  Org.nr 559456-9567<br>
+  <a href="#" id="cookieSettings">Cookieinställningar</a>
 </footer>
 
 <script>
@@ -272,11 +342,54 @@ src="https://www.facebook.com/tr?id=1663730088550791&ev=PageView&noscript=1"
     } catch (_) { return 'Okänd'; }
   }
 
+  // Meta: samma event-id i pixeln och i Conversions API (servern) så att leadet räknas en gång
+  const eventId = 'lead-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10);
+  function cookie(name) {
+    const m = document.cookie.match('(?:^|; )' + name + '=([^;]*)');
+    return m ? decodeURIComponent(m[1]) : '';
+  }
+  function fbc() {
+    const c = cookie('_fbc');
+    if (c) return c;
+    const id = new URLSearchParams(location.search).get('fbclid');
+    return id ? 'fb.1.' + Date.now() + '.' + id : '';
+  }
+
   function showError(msg) {
     err.textContent = msg;
     err.style.display = 'block';
     err.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
+
+  // Cookie-samtycke
+  const banner = document.getElementById('cookieBanner');
+  function setConsent(v) {
+    try { localStorage.setItem('lb_cookie_consent', v); } catch (_) {}
+    banner.classList.remove('show');
+    document.body.classList.remove('cookie-open');
+    if (v === 'granted') window.lbLoadPixel();
+    window.dispatchEvent(new Event('lb-consent'));
+  }
+  document.getElementById('cookieAccept').addEventListener('click', () => setConsent('granted'));
+  document.getElementById('cookieDeny').addEventListener('click', () => setConsent('denied'));
+  document.getElementById('cookieSettings').addEventListener('click', e => {
+    e.preventDefault(); banner.classList.add('show'); document.body.classList.add('cookie-open');
+    window.dispatchEvent(new Event('lb-consent'));
+  });
+  if (!window.lbConsent()) { banner.classList.add('show'); document.body.classList.add('cookie-open'); }
+
+  // Fast knapp i mobilen: syns när hero-knappen scrollats förbi och formuläret inte syns
+  (function () {
+    const sticky = document.getElementById('stickyCta');
+    const heroCta = document.querySelector('.hero .cta');
+    let heroVisible = true, formVisible = false;
+    const update = () => sticky.classList.toggle('show',
+      !heroVisible && !formVisible && form.style.display !== 'none' && !document.body.classList.contains('cookie-open'));
+    window.addEventListener('lb-consent', update);
+    if (!('IntersectionObserver' in window)) return;
+    new IntersectionObserver(([e]) => { heroVisible = e.isIntersecting; update(); }).observe(heroCta);
+    new IntersectionObserver(([e]) => { formVisible = e.isIntersecting; update(); }, { threshold: 0.15 }).observe(form);
+  })();
 
   form.addEventListener('change', e => {
     if (e.target.name !== 'experience') return;
@@ -295,14 +408,20 @@ src="https://www.facebook.com/tr?id=1663730088550791&ev=PageView&noscript=1"
       name: f.name.value.trim(),
       phone: f.phone.value.trim(),
       email: f.email.value.trim(),
-      interest: f.interest.value,
+      interest: f.interest ? f.interest.value : '',
       experience: f.experience.value,
-      contactTime: f.contactTime.value,
-      message: f.message.value.trim(),
+      contactTime: f.contactTime ? f.contactTime.value : '',
+      message: f.message ? f.message.value.trim() : '',
       consent: f.consent.checked,
       website: f.website.value,
       startedAt,
-      source: source()
+      source: source(),
+      eventId,
+      adConsent: window.lbConsent() === 'granted',
+      fbp: window.lbConsent() === 'granted' ? cookie('_fbp') : '',
+      fbc: window.lbConsent() === 'granted' ? fbc() : '',
+      userAgent: navigator.userAgent,
+      pageUrl: location.origin + location.pathname
     };
 
     if (!data.name) { f.name.focus(); return showError('Fyll i ditt namn.'); }
@@ -322,10 +441,13 @@ src="https://www.facebook.com/tr?id=1663730088550791&ev=PageView&noscript=1"
       const out = await res.json();
       if (!out.ok) throw new Error(out.error || 'Något gick fel');
       form.style.display = 'none';
+      document.getElementById('stickyCta').classList.remove('show');
       document.querySelector('.points').style.display = 'none';
-      document.getElementById('done').style.display = 'block';
+      const doneEl = document.getElementById('done');
+      doneEl.style.display = 'block';
+      doneEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
       if (typeof gtag === 'function') gtag('event', 'generate_lead', { method: 'konsultation' });
-      if (typeof fbq === 'function') fbq('track', 'Lead', { content_name: 'Konsultation 12 mån' });
+      if (typeof fbq === 'function') fbq('track', 'Lead', { content_name: 'Konsultation 12 mån' }, { eventID: eventId });
     } catch (ex) {
       showError((ex && ex.message && ex.message !== 'Failed to fetch' ? ex.message + '. ' : '') + 'Kunde inte skicka. Försök igen om en stund.');
       btn.disabled = false;
