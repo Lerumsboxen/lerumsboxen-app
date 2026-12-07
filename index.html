@@ -12957,7 +12957,7 @@ async function fetchMembers() {
       }
       // Re-apply visibility and always re-render log so date nav picks up correct admin/preview status
       applyAdminVisibility();
-      if (currentDashSection === 'log' || currentDashSection === 'programming') selectDashSection(currentDashSection);
+      if (currentDashSection === 'log' || currentDashSection === 'programming' || currentDashSection === 'mobility') selectDashSection(currentDashSection);
       // If user now has WL access but program data hasn't been fetched yet, fetch it now.
       // This handles first-ever load where fetchLBWLProgram ran before the members cache existed.
       const _lbwlMissing = hasProgramAccess('lbwl') && !Object.keys((state.lbwlProgram || {}).lbwl    || {}).length;
