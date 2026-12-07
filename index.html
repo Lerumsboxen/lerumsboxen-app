@@ -10970,7 +10970,17 @@ function showProgressModal(exercise, source) {
       const tops = (s.sets||[]).filter(x=>x.weight!=null).map(x=>x.weight);
       topKg = tops.length ? Math.max(...tops) : null;
     }
-    if (topKg != null && topKg > 0) points.push({ date: s.date, val: toDisp(topKg) });
+    if (topKg != null && topKg > 0) {
+      let setsText = '';
+      if (!s.emom && !s.supersets && s.sets?.length) {
+        setsText = s.sets.filter(x => x.weight != null && x.reps != null)
+          .map(x => `${x.reps}×${toDisp(x.weight)}`).join(' · ');
+      } else if (s.supersets) {
+        const _ss = (s.supersets||[]).find(x => x.exercise?.toLowerCase() === exercise.toLowerCase());
+        if (_ss?.sets?.length) setsText = _ss.sets.filter(x => x.weight != null && x.reps != null).map(x => `${x.reps}×${toDisp(x.weight)}`).join(' · ');
+      }
+      points.push({ date: s.date, val: toDisp(topKg), setsText, sessionId: s.id });
+    }
   });
 
   // Also add PR data if source === 'pr'
@@ -11065,10 +11075,16 @@ function showProgressModal(exercise, source) {
     const notesLabel = p.notes ? `<span style="font-size:0.72rem;color:#666;margin-left:0.4rem;" title="${p.notes}">💬</span>` : '';
     const clickable = p.id ? `onclick="document.getElementById('_genericModal').style.display='none';editPR('${p.id}')" style="cursor:pointer;"` : '';
     const editHint = p.id ? `<span style="font-size:0.7rem;color:var(--muted);margin-left:auto;padding-left:0.5rem;flex-shrink:0;">✏️</span>` : '';
-    return `<div ${clickable} style="display:flex;align-items:center;gap:0.5rem;padding:0.35rem 0.25rem;border-bottom:1px solid var(--border);border-radius:4px;${p.id ? 'transition:background 0.15s;' : ''}" ${p.id ? 'onmouseover="this.style.background=\'var(--card2)\'" onmouseout="this.style.background=\'\'"' : ''}>
-      <span style="font-size:0.78rem;color:var(--muted);min-width:78px;flex-shrink:0;">${formatDate(p.date)}</span>
-      <span style="font-family:'Bebas Neue';font-size:1.05rem;">${p.val} ${unitLabel}</span>
-      ${repsLabel}${trend}${notesLabel}${editHint}
+    // Strength session extras (non-PR source)
+    const setsLine = !source && p.setsText ? `<div style="font-size:0.72rem;color:var(--muted);margin-top:0.1rem;">${p.setsText} ${unitLabel}</div>` : '';
+    const sessionEditBtn = !source && p.sessionId ? `<button onclick="event.stopPropagation();document.getElementById('_genericModal').style.display='none';editStrengthSession('${p.sessionId}')" style="flex-shrink:0;margin-left:auto;background:transparent;border:none;color:var(--muted);font-size:0.85rem;cursor:pointer;padding:0.1rem 0.25rem;" title="Edit session">✏️</button>` : '';
+    return `<div ${clickable} style="display:flex;flex-direction:column;padding:0.4rem 0.25rem;border-bottom:1px solid var(--border);${p.id ? 'cursor:pointer;' : ''}transition:background 0.15s;" ${p.id ? 'onmouseover="this.style.background=\'var(--card2)\'" onmouseout="this.style.background=\'\'"' : ''}>
+      <div style="display:flex;align-items:center;gap:0.5rem;">
+        <span style="font-size:0.78rem;color:var(--muted);min-width:78px;flex-shrink:0;">${formatDate(p.date)}</span>
+        <span style="font-family:'Bebas Neue';font-size:1.05rem;">${p.val} ${unitLabel}</span>
+        ${repsLabel}${trend}${notesLabel}${editHint}${sessionEditBtn}
+      </div>
+      ${setsLine}
     </div>`;
   }).join('');
   _openGenericModal('📈 ' + exercise, `
