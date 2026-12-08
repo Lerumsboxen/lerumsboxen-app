@@ -6301,7 +6301,7 @@ function _wRowHtml(cid, rid, movType, opts, emomMode) {
     <div id="wdd-${rid}" style="display:none;position:absolute;left:0;right:0;top:100%;z-index:500;background:var(--card);border:1px solid var(--border);border-radius:4px;max-height:180px;overflow-y:auto;box-shadow:0 8px 24px rgba(0,0,0,0.4);"></div>
   </div>`;
 
-  const rmBtn = `<button onmousedown="event.preventDefault()" onclick="document.getElementById('wrow-${rid}').remove();if(document.getElementById('amrapResultMovements'))buildAmrapResultPanel();" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:0.9rem;padding:0.2rem;line-height:1;">✕</button>`;
+  const rmBtn = `<button onmousedown="event.preventDefault()" onclick="_onWRowRemoved('${rid}')" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:0.9rem;padding:0.2rem;line-height:1;">✕</button>`;
 
   // Shared input style — compact to maximise movement name space
   const iS = 'padding:0.28rem 0.35rem;font-size:0.8rem;';
@@ -6548,6 +6548,25 @@ function buildAmrapResultPanel() {
 function addFortimeRow(reps, unit, movement) { addWRow('fortimeRows', {reps, unit, movement}); }
 function addRftRow(reps, unit, movement)     { addWRow('rftRows',     {reps, unit, movement}); }
 
+function _onWRowRemoved(rid) {
+  const row = document.getElementById('wrow-' + rid);
+  if (!row) return;
+  const parent = row.parentElement;
+  row.remove();
+  if (document.getElementById('amrapResultMovements')) buildAmrapResultPanel();
+  if (parent?.id?.startsWith('aftMovRows-')) buildAftPartialPanel(parent.id.replace('aftMovRows-', ''));
+}
+
+// Parses a reps string that may be a plain number ("10") or a ladder ("1-2-3-4-5").
+// round is 1-based. Returns the reps for that round (clamped at last ladder step).
+function _parseAftReps(repsStr, round) {
+  if (!repsStr) return null;
+  const parts = String(repsStr).trim().split(/[-,\s]+/).map(Number).filter(n => !isNaN(n) && n >= 0);
+  if (!parts.length) return null;
+  if (parts.length === 1) return parts[0];
+  return parts[Math.min(round - 1, parts.length - 1)];
+}
+
 // ===== AMRAP + FOR TIME BUILDER =====
 let _aftBlockId = 0;
 
@@ -6597,12 +6616,27 @@ function addAftBlock() {
       </div>
     </div>`;
   container.appendChild(div);
-  addWRow('aftMovRows-' + bid, {}); addWRow('aftMovRows-' + bid, {}); addWRow('aftMovRows-' + bid, {});
+  addAftMovRow(bid); addAftMovRow(bid); addAftMovRow(bid);
   setTimeout(() => buildAftPartialPanel(bid), 80);
 }
 
 function addAftMovRow(bid) {
   addWRow('aftMovRows-' + bid, {});
+  const c = document.getElementById('aftMovRows-' + bid);
+  if (!c) return;
+  const lastRow = c.lastElementChild;
+  if (!lastRow) return;
+  const rid = lastRow.id.replace('wrow-', '');
+  const repsEl = document.getElementById('wreps-' + rid);
+  if (repsEl) {
+    repsEl.type = 'text';
+    repsEl.inputMode = 'numeric';
+    repsEl.placeholder = 'Reps / ladder';
+    repsEl.removeAttribute('min');
+    repsEl.addEventListener('input', () => buildAftPartialPanel(bid));
+  }
+  const movEl = document.getElementById('wmov-' + rid);
+  if (movEl) movEl.addEventListener('input', () => buildAftPartialPanel(bid));
   setTimeout(() => buildAftPartialPanel(bid), 50);
 }
 
@@ -6611,25 +6645,35 @@ function buildAftPartialPanel(bid) {
   if (!movEl) return;
   const rows = document.getElementById('aftMovRows-' + bid);
   if (!rows) return;
+  const completedRounds = parseInt(document.getElementById('aftAmrapRounds-' + bid)?.value) || 0;
+  const nextRound = completedRounds + 1;
   const movements = Array.from(rows.children).map(row => {
     const rid = row.id.replace('wrow-', '');
     const mov = (document.getElementById('wmov-' + rid)?.value || '').trim();
     const wrepsEl = document.getElementById('wreps-' + rid);
     const wamtEl  = document.getElementById('wamt-'  + rid);
-    const reps = (wrepsEl?.value || wamtEl?.value || '').trim();
-    return { movement: mov, reps };
+    const repsStr = (wrepsEl?.value || wamtEl?.value || '').trim();
+    const repsForRound = _parseAftReps(repsStr, nextRound);
+    return { movement: mov, repsStr, repsForRound };
   }).filter(m => m.movement);
   if (!movements.length) {
     movEl.innerHTML = '<div style="font-size:0.78rem;color:var(--muted);font-style:italic;">Lägg till rörelser ovan.</div>';
     return;
   }
-  movEl.innerHTML = movements.map((m, i) => `
-    <div style="display:grid;grid-template-columns:60px auto 1fr;align-items:center;gap:0.4rem 0.5rem;margin-bottom:0.35rem;">
-      <input type="number" id="aftDone-${bid}-${i}" min="0" max="${m.reps||9999}" placeholder="${m.reps||'0'}" step="1"
+  movEl.innerHTML = movements.map((m, i) => {
+    const maxVal = m.repsForRound !== null ? m.repsForRound : 9999;
+    const ph = m.repsForRound !== null ? String(m.repsForRound) : '0';
+    const isLadder = m.repsStr && m.repsStr.includes('-');
+    const label = m.repsForRound !== null
+      ? (isLadder ? `(rnd ${nextRound}: ${m.repsForRound})` : `(av ${m.repsForRound})`)
+      : (m.repsStr ? `(${m.repsStr})` : '');
+    return `<div style="display:grid;grid-template-columns:60px auto 1fr;align-items:center;gap:0.4rem 0.5rem;margin-bottom:0.35rem;">
+      <input type="number" id="aftDone-${bid}-${i}" min="0" max="${maxVal}" placeholder="${ph}" step="1"
         style="padding:0.26rem 0.4rem;font-size:0.88rem;text-align:center;">
-      ${m.reps ? `<span style="font-size:0.73rem;color:var(--muted);white-space:nowrap;">(av ${m.reps})</span>` : '<span></span>'}
+      ${label ? `<span style="font-size:0.73rem;color:var(--muted);white-space:nowrap;">${label}</span>` : '<span></span>'}
       <span style="font-size:0.85rem;color:var(--text);">${m.movement}</span>
-    </div>`).join('');
+    </div>`;
+  }).join('');
 }
 
 // ===== MAX REPS BUILDER =====
