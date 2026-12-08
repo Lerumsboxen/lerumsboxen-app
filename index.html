@@ -6594,14 +6594,22 @@ function _onWRowRemoved(rid) {
   if (parent?.id?.startsWith('aftMovRows-')) buildAftPartialPanel(parent.id.replace('aftMovRows-', ''));
 }
 
-// Parses a reps string that may be a plain number ("10") or a ladder ("1-2-3-4-5").
-// round is 1-based. Returns the reps for that round (clamped at last ladder step).
+// Parses a reps string that may be a plain number ("10"), a ladder ("1-2-3-4-5"),
+// or an infinite ladder ("1-2-3-4-5..."). round is 1-based.
+// For infinite ladders the arithmetic progression from the last two steps is extrapolated.
 function _parseAftReps(repsStr, round) {
   if (!repsStr) return null;
-  const parts = String(repsStr).trim().split(/[-,\s]+/).map(Number).filter(n => !isNaN(n) && n >= 0);
+  const str = String(repsStr).trim();
+  const infinite = /\.{2,}|…/.test(str);
+  const parts = str.replace(/\.{2,}|…/g, '').split(/[-–,\s]+/).map(Number).filter(n => !isNaN(n) && n >= 0);
   if (!parts.length) return null;
   if (parts.length === 1) return parts[0];
-  return parts[Math.min(round - 1, parts.length - 1)];
+  if (round <= parts.length) return parts[round - 1];
+  if (infinite) {
+    const step = parts[parts.length - 1] - parts[parts.length - 2];
+    return parts[parts.length - 1] + step * (round - parts.length);
+  }
+  return parts[parts.length - 1];
 }
 
 // Sums ladder reps across `rounds` rounds (1-based accumulation).
@@ -7209,7 +7217,7 @@ function _parseAftMovementLines(text) {
     // Match: (ladder reps, e.g. "1-2-3-4..." or plain "4") followed by movement text
     const m = line.match(/^(\d+(?:[-–]\d+)*(?:\.{2,}|…)?)\s+(.+)/);
     if (!m) continue;
-    const repsRaw = m[1].replace(/\.{2,}|…/g, '').replace(/[-–]$/, '');
+    const repsRaw = m[1].replace(/[-–]$/, '');
     const restOfLine = m[2].trim();
     // Parse value+unit pairs
     const valuePairs = [];
