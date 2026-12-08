@@ -4603,6 +4603,28 @@ function renderWodList() {
   el.innerHTML = sorted.map(w => wodCardHTML(w, true)).join('');
 }
 
+function renderAftRepSummary(aftBlocks) {
+  if (!aftBlocks?.length) return '';
+  return aftBlocks.map((b, bi) => {
+    const totals = b.movementTotals?.filter(t => t.movement && t.total > 0);
+    if (!totals?.length) return '';
+    const prefix = aftBlocks.length > 1 ? `Block ${bi + 1} · ` : '';
+    const rows = totals.map(t => {
+      const unitStr = t.unit && t.unit !== 'reps' && t.unit !== 'kg' ? ' ' + t.unit : ' reps';
+      return `<div style="display:flex;justify-content:space-between;align-items:baseline;padding:0.22rem 0;border-bottom:1px solid var(--border);">
+        <span style="font-size:0.82rem;color:var(--text);">${t.movement}</span>
+        <span style="font-size:0.76rem;color:var(--muted);">
+          ${t.amrapReps}&nbsp;AMRAP&nbsp;+&nbsp;${t.ftReps}&nbsp;FT&nbsp;=&nbsp;<strong style="color:#f97316;">${t.total}${unitStr}</strong>
+        </span>
+      </div>`;
+    }).join('');
+    return `<div style="margin-top:0.65rem;padding:0.4rem 0 0.1rem;">
+      <div style="font-size:0.68rem;color:var(--muted);letter-spacing:0.09em;text-transform:uppercase;margin-bottom:0.3rem;">${prefix}Rep Total</div>
+      ${rows}
+    </div>`;
+  }).join('');
+}
+
 function wodCardHTML(w, showActions=false) {
   const type = w.type || 'fortime';
   const _WOD_LABEL = { amrap:'AMRAP', amrapfortime:'AMRAP+FT', fortime:'FOR TIME', fortimeblocks:'FT BLOCKS', emom:'EMOM', roundsfortime:'RDS/TIME', roundsladder:'LADDER', maxreps:'MAX REPS', other:'OTHER' };
@@ -4637,6 +4659,7 @@ function wodCardHTML(w, showActions=false) {
       <div class="wod-name">${w.name || 'Unnamed WOD'}${restText}</div>
       <div class="wod-desc">${stripHtml(w.desc || '')}</div>
       ${w.partners?.length ? `<div style="font-size:0.78rem;color:var(--muted);margin-top:0.3rem;">🤝 with ${w.partners.join(', ')}</div>` : ''}
+      ${type === 'amrapfortime' ? renderAftRepSummary(w.aftBlocks) : ''}
       ${notes}
       ${actions}
     </div>
@@ -5895,7 +5918,13 @@ function saveWod() {
       const ftMin  = parseInt(document.getElementById('aftFtMin-'  + bid)?.value) || 0;
       const ftSec  = parseInt(document.getElementById('aftFtSec-'  + bid)?.value) || 0;
       const ftSeconds = (ftMin > 0 || ftSec > 0) ? ftMin * 60 + ftSec : null;
-      return { amrapMinutes, ftRounds, movements, amrapRounds, amrapPartial, ftSeconds };
+      // Pre-compute rep totals for display in the WOD card
+      const movementTotals = movements.map((m, i) => {
+        const amrapReps = _sumLadderReps(m.reps, amrapRounds) + (amrapPartial[i] || 0);
+        const ftReps    = _sumLadderReps(m.reps, ftRounds);
+        return { movement: m.movement, unit: m.unit, amrapReps, ftReps, total: amrapReps + ftReps };
+      });
+      return { amrapMinutes, ftRounds, movements, amrapRounds, amrapPartial, ftSeconds, movementTotals };
     });
     wod.aftBlocks = aftBlocks;
     if (!wod.score && aftBlocks.length) {
@@ -6567,6 +6596,14 @@ function _parseAftReps(repsStr, round) {
   if (!parts.length) return null;
   if (parts.length === 1) return parts[0];
   return parts[Math.min(round - 1, parts.length - 1)];
+}
+
+// Sums ladder reps across `rounds` rounds (1-based accumulation).
+function _sumLadderReps(repsStr, rounds) {
+  if (!repsStr || !rounds) return 0;
+  let total = 0;
+  for (let r = 1; r <= rounds; r++) total += (_parseAftReps(repsStr, r) || 0);
+  return total;
 }
 
 // ===== AMRAP + FOR TIME BUILDER =====
