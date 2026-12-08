@@ -6121,6 +6121,10 @@ function detectWodType(text) {
   // EMOM / Alternating EMOM — most specific keyword, check first
   if (/alternating\s+emom|\bemom\b/i.test(tl)) return 'emom';
 
+  // AMRAP + For Time — ladder combo ("Up the Ladder" + "Down the Ladder" / "For Time")
+  if (/up\s+the\s+ladder/i.test(tl) && (/down\s+the\s+ladder|for\s+time/i.test(tl))) return 'amrapfortime';
+  if (/\bamrap\b/i.test(tl) && /for\s+time/i.test(tl)) return 'amrapfortime';
+
   // AMRAP
   if (/\bamrap\b/i.test(tl)) return 'amrap';
 
