@@ -5898,7 +5898,8 @@ function saveWod() {
     const aftBlocks = Array.from(aftCont?.children || []).map(blockEl => {
       const bid = blockEl.id.replace('aftBlock-', '');
       const amrapMinutes = parseInt(document.getElementById('aftAmrapMin-' + bid)?.value) || 12;
-      const ftRounds     = parseInt(document.getElementById('aftFtRounds-' + bid)?.value) || 3;
+      const amrapRounds  = parseInt(document.getElementById('aftAmrapRounds-' + bid)?.value) || 0;
+      const ftRounds     = amrapRounds;
       const movRows = document.getElementById('aftMovRows-' + bid);
       const movements = Array.from(movRows?.children || []).map(row => {
         const rid = row.id.replace('wrow-', '');
@@ -5910,7 +5911,6 @@ function saveWod() {
         const weight   = repsEl && amtEl ? (amtEl.value.trim()) : '';
         return { movement, reps, weight, unit };
       }).filter(m => m.movement);
-      const amrapRounds  = parseInt(document.getElementById('aftAmrapRounds-' + bid)?.value) || 0;
       const amrapPartial = movements.map((_, i) => {
         const v = document.getElementById('aftDone-' + bid + '-' + i)?.value;
         return (v !== '' && v !== undefined) ? parseInt(v) : null;
@@ -6639,10 +6639,7 @@ function addAftBlock() {
     <div style="border-top:1px dashed var(--border);margin:0.65rem 0 0.5rem;"></div>
     <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.5rem;flex-wrap:wrap;">
       <span style="font-family:'Barlow Condensed';font-weight:700;font-size:0.76rem;letter-spacing:0.1em;text-transform:uppercase;color:#fbbf24;">⏱ Then: For Time</span>
-      <div style="display:flex;align-items:center;gap:0.4rem;margin-left:auto;">
-        <input type="number" id="aftFtRounds-${bid}" min="1" max="99" value="3" style="width:52px;padding:0.3rem 0.4rem;font-size:0.85rem;" placeholder="3">
-        <label style="font-size:0.75rem;color:var(--muted);margin:0;">rounds</label>
-      </div>
+      <span style="font-size:0.72rem;color:var(--muted);margin-left:auto;">nedåt från AMRAP-ronder</span>
     </div>
     <div style="border-top:1px solid var(--border);padding-top:0.6rem;margin-top:0.1rem;">
       <div style="font-family:'Barlow Condensed';font-weight:700;font-size:0.76rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);margin-bottom:0.5rem;">Din result</div>
