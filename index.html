@@ -4453,7 +4453,7 @@ function renderSessionsPerMonth() {
   const n = months.length;
   const pts = months.map((m, i) => ({
     x: n > 1 ? (i / (n - 1)) * chartW : chartW / 2,
-    y: chartH - Math.max((m.count / max) * chartH, 0)
+    y: chartH - (m.count > 0 ? Math.max((m.count / max) * chartH, 5) : 0)
   }));
   let linePath = `M ${pts[0].x.toFixed(1)},${pts[0].y.toFixed(1)}`;
   for (let i = 1; i < pts.length; i++) {
