@@ -6224,7 +6224,9 @@ function unitToMovType(unit) {
   if (hasReps && hasDistance) return 'repdist';
   if (hasHeight) return 'height';
   if (hasWeight) return 'weighted';
-  if (/^(m|km|cal|min|sec)$/.test(u) || hasDistance || hasDuration) return 'cardio';
+  // Pure distance unit (m/km) → reps + distance, not distance-only
+  if (/^(m|km)$/.test(u) || (hasDistance && !hasDuration)) return 'repdist';
+  if (/^(cal|min|sec)$/.test(u) || hasDuration) return 'cardio';
   return null;
 }
 
