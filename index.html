@@ -6171,7 +6171,9 @@ function onWodTypeChange(fromProgram) {
     addAmrapRow(); addAmrapRow(); addAmrapRow();
   }
   if (type === 'amrap') setTimeout(buildAmrapResultPanel, 80);
-  if (type === 'amrapfortime' && !document.getElementById('amrapfortimeBlocksContainer').children.length) {
+  if (type === 'amrapfortime' && fromProgram) {
+    parseAftFromDesc();
+  } else if (type === 'amrapfortime' && !document.getElementById('amrapfortimeBlocksContainer').children.length) {
     addAftBlock();
   }
   if (type === 'maxreps' && fromProgram) {
@@ -6451,7 +6453,7 @@ function _wRowHtml(cid, rid, movType, opts, emomMode) {
     const curUnit = ['kg','lbs'].includes(o.unit) ? o.unit : 'kg';
     const uOpts = units.map(u => `<option value="${u}"${u===curUnit?' selected':''}>${u}</option>`).join('');
     return `<div style="display:grid;grid-template-columns:46px 1fr 62px 44px auto;${gap}margin-bottom:0.4rem;align-items:center;">
-      <input type="number" id="wreps-${rid}" value="${esc(o.reps||'')}" placeholder="Reps" min="0" style="${iS}">
+      <input type="text" inputmode="numeric" id="wreps-${rid}" value="${esc(o.reps||'')}" placeholder="Reps" style="${iS}">
       ${movPicker}
       <input type="number" id="wamt-${rid}" value="${esc(o.weight||'')}" placeholder="kg?" min="0" step="0.5" style="${iS}opacity:0.65;">
       <select id="wunit-${rid}" style="${sS}">${uOpts}</select>
@@ -6663,8 +6665,8 @@ function addAftBlock() {
   setTimeout(() => buildAftPartialPanel(bid), 80);
 }
 
-function addAftMovRow(bid) {
-  addWRow('aftMovRows-' + bid, {});
+function addAftMovRow(bid, opts) {
+  addWRow('aftMovRows-' + bid, opts || {});
   const c = document.getElementById('aftMovRows-' + bid);
   if (!c) return;
   const lastRow = c.lastElementChild;
@@ -7035,6 +7037,7 @@ function _parseWorkoutLines(text) {
     if (!line || /^\d+\s*(?:rounds?|rds?|x)\b/i.test(line)) return;
     if (/\bamrap\b/i.test(line)) return; // skip "20 min AMRAP" header lines
     if (/^max\s+reps?\b/i.test(line)) return; // skip "Max reps X" — belongs to maxreps builder
+    if (/\bmin(?:ute)?s?\s+rest\b|\brest\b/i.test(line)) return; // skip rest lines
     const m = line.match(/^(\d+)\s+(.+)/);
     if (!m) return;
     const reps = m[1];
@@ -7195,6 +7198,61 @@ function parseRftFromDesc() {
   document.getElementById('rftRows').innerHTML = '';
   if (parsed.length > 0) parsed.forEach(p => addWRow('rftRows', p));
   else { addWRow('rftRows', {}); addWRow('rftRows', {}); addWRow('rftRows', {}); }
+}
+
+function _parseAftMovementLines(text) {
+  const parsed = [];
+  for (let rawLine of text.split('\n')) {
+    const line = rawLine.trim();
+    if (!line) continue;
+    // Stop at rest or For Time section
+    if (/^(?:for\s+time|\d+\s+min(?:ute)?s?\s+rest|rest\b)/i.test(line)) break;
+    // Skip header / quoted label lines
+    if (/\bamrap\b/i.test(line) || /^["'"'""]/.test(line)) continue;
+    // Match: (ladder reps, e.g. "1-2-3-4..." or plain "4") followed by movement text
+    const m = line.match(/^(\d+(?:[-–]\d+)*(?:\.{2,}|…)?)\s+(.+)/);
+    if (!m) continue;
+    const repsRaw = m[1].replace(/\.{2,}|…/g, '').replace(/[-–]$/, '');
+    const restOfLine = m[2].trim();
+    // Parse value+unit pairs
+    const valuePairs = [];
+    let wx; _WEIGHT_RE.lastIndex = 0;
+    while ((wx = _WEIGHT_RE.exec(restOfLine)) !== null) valuePairs.push({ raw: wx[1], unit: wx[2].toLowerCase() });
+    // Movement: strip value+unit, alternates (" / 2× Chest to Bar"), parenthetical notes
+    let movDesc = restOfLine
+      .replace(_WEIGHT_RE, '')
+      .replace(/\s*\/\s*[\d×x]\s*\S+.*$/, '')
+      .replace(/\s*\([^)]*\)/, '')
+      .replace(/\s+/g, ' ').trim();
+    const known = findMovementMatch(movDesc) || movDesc;
+    const weightPair = valuePairs.find(p => ['kg','lbs'].includes(p.unit));
+    const cardioPair = valuePairs.find(p => ['m','km','cal'].includes(p.unit));
+    parsed.push({ reps: repsRaw, movement: known,
+      weight: (weightPair || cardioPair)?.raw || '',
+      unit:   (weightPair || cardioPair)?.unit || '' });
+  }
+  return parsed;
+}
+
+function parseAftFromDesc() {
+  const text = document.getElementById('wodDesc')?.value || '';
+  const container = document.getElementById('amrapfortimeBlocksContainer');
+  if (!container) return;
+  if (!container.children.length) addAftBlock();
+  const blockEl = container.firstElementChild;
+  if (!blockEl) return;
+  const bid = blockEl.id.replace('aftBlock-', '');
+  // Extract AMRAP duration
+  const minsMatch = text.match(/(\d+)\s*min(?:ute)?s?\s+amrap/i) || text.match(/amrap\s*[-–]?\s*(\d+)\s*min/i) || text.match(/^(\d+)\s*min/im);
+  if (minsMatch) { const el = document.getElementById('aftAmrapMin-' + bid); if (el) el.value = parseInt(minsMatch[1]); }
+  // Clear and populate movement rows
+  const movRowsEl = document.getElementById('aftMovRows-' + bid);
+  if (!movRowsEl) return;
+  movRowsEl.innerHTML = '';
+  const parsed = _parseAftMovementLines(text);
+  if (parsed.length > 0) parsed.forEach(p => addAftMovRow(bid, p));
+  else { addAftMovRow(bid); addAftMovRow(bid); addAftMovRow(bid); }
+  setTimeout(() => buildAftPartialPanel(bid), 100);
 }
 
 // ===== ROUNDS — LADDER BUILDER =====
