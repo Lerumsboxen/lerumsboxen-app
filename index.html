@@ -5834,11 +5834,15 @@ function saveWod() {
     const amrapMoves = Array.from(amrapRowsEl?.children || []).map((row, i) => {
       const rid = row.id.replace('wrow-', '');
       const mov = (document.getElementById('wmov-' + rid)?.value || '').trim();
-      const amt = (document.getElementById('wamt-' + rid)?.value || '').trim();
-      const unit = document.getElementById('wunit-' + rid)?.value || '';
+      const repsEl = document.getElementById('wreps-' + rid);
+      const amtEl  = document.getElementById('wamt-'  + rid);
+      const unit   = document.getElementById('wunit-' + rid)?.value || '';
+      // target = planned reps per round (wreps for weighted/default; wamt for cardio rows without wreps)
+      const target = repsEl ? (parseFloat(repsEl.value) || null) : (parseFloat(amtEl?.value) || null);
+      const weight = repsEl && amtEl ? (parseFloat(amtEl.value) || null) : null;
       const doneEl = document.getElementById('amrapDone-' + i);
       const done = doneEl && doneEl.value !== '' ? parseFloat(doneEl.value) : null;
-      return { movement: mov, target: parseFloat(amt) || null, done, unit };
+      return { movement: mov, target, weight, unit, done };
     }).filter(m => m.movement);
     wod.amrapResult = { rounds: amrapRounds, movements: amrapMoves };
     if (!wod.score && (amrapRounds > 0 || amrapMoves.some(m => m.done !== null))) {
@@ -6335,12 +6339,15 @@ function _wRowHtml(cid, rid, movType, opts, emomMode) {
     </div>`;
 
   } else {
-    // default: 1.Reps  2.Movement  3.Unit
-    const units = ['reps','m','s','cal','kg'];
-    const uOpts = units.map(u => `<option value="${u}"${u===(o.unit||'reps')?' selected':''}>${u}</option>`).join('');
-    return `<div style="display:grid;grid-template-columns:46px 1fr 48px auto;${gap}margin-bottom:0.4rem;align-items:center;">
+    // default: Reps | Movement | Weight (optional) | kg/lbs
+    // Weight field is optional — leave empty for bodyweight movements
+    const units = ['kg','lbs'];
+    const curUnit = ['kg','lbs'].includes(o.unit) ? o.unit : 'kg';
+    const uOpts = units.map(u => `<option value="${u}"${u===curUnit?' selected':''}>${u}</option>`).join('');
+    return `<div style="display:grid;grid-template-columns:46px 1fr 62px 44px auto;${gap}margin-bottom:0.4rem;align-items:center;">
       <input type="number" id="wreps-${rid}" value="${esc(o.reps||'')}" placeholder="Reps" min="0" style="${iS}">
       ${movPicker}
+      <input type="number" id="wamt-${rid}" value="${esc(o.weight||'')}" placeholder="kg?" min="0" step="0.5" style="${iS}opacity:0.65;">
       <select id="wunit-${rid}" style="${sS}">${uOpts}</select>
       ${rmBtn}
     </div>`;
@@ -6423,8 +6430,13 @@ function _syncMovRow(rid, listFlag) {
   // Check if the current row already has the right structure
   const hasCombined = !!document.getElementById('wamt2-' + rid);
   const hasAmt = !!document.getElementById('wamt-' + rid);
+  const hasReps = !!document.getElementById('wreps-' + rid);
   if (newType === 'combined' && hasCombined) return; // already correct
-  if (newType !== 'combined' && hasAmt) return; // already has amount field, likely correct
+  if (newType !== 'combined' && hasAmt) {
+    // Cardio rows have wamt but NOT wreps — if the current row has wreps it's a default-layout row that needs conversion
+    if (newType === 'cardio' && hasReps) { selectWMov(rid, matched, listFlag); return; }
+    return; // already has amount field with correct structure
+  }
   selectWMov(rid, matched, listFlag);
 }
 
