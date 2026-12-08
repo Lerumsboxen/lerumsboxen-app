@@ -2846,6 +2846,8 @@ function json(obj) {
       <button class="btn btn-ghost btn-sm" onclick="addAftBlock()" style="margin-top:0.25rem;width:100%;">+ ADD BLOCK</button>
     </div>
 
+    <div id="wodLastTime" style="display:none;margin-bottom:0.6rem;padding:0.5rem 0.65rem;background:rgba(251,191,36,0.07);border:1px solid rgba(251,191,36,0.2);border-radius:5px;font-size:0.78rem;line-height:1.4;"></div>
+
     <div class="form-row cols-2">
       <div class="form-group">
         <label>Score / Time</label>
@@ -5730,6 +5732,26 @@ function openWodModalDisplay() {
     }
   }
   document.getElementById('wodModal').style.display = 'flex';
+
+  // Show "förra gången" banner if same desc was logged before
+  const lastTimeEl = document.getElementById('wodLastTime');
+  if (lastTimeEl) {
+    const curDesc = (document.getElementById('wodDesc')?.value || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    const prev = curDesc
+      ? [...(state.wods || [])].reverse().find(w => w.desc && w.desc.trim().toLowerCase().replace(/\s+/g, ' ') === curDesc)
+      : null;
+    if (prev) {
+      const d = new Date(prev.date + 'T00:00:00');
+      const dateStr = d.toLocaleDateString('sv-SE', { weekday:'short', day:'numeric', month:'short', year:'numeric' });
+      const scoreStr = prev.score ? `<strong style="color:#fbbf24;">${prev.score}</strong>` : '<span style="color:var(--muted);">inget score</span>';
+      const rxStr = prev.rx && prev.rx !== 'rx' ? ` <span style="color:var(--muted);font-size:0.72rem;">${prev.rx}</span>` : '';
+      const notesStr = prev.notes ? `<div style="color:var(--muted);margin-top:0.2rem;font-size:0.74rem;">💬 ${prev.notes}</div>` : '';
+      lastTimeEl.innerHTML = `<span style="font-family:'Barlow Condensed';font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#fbbf24;font-size:0.72rem;">Förra gången</span> · ${dateStr}<br>${scoreStr}${rxStr}${notesStr}`;
+      lastTimeEl.style.display = 'block';
+    } else {
+      lastTimeEl.style.display = 'none';
+    }
+  }
 }
 
 function detectTeamSize(desc) {
