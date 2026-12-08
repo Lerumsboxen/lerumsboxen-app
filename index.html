@@ -3970,6 +3970,79 @@ function initHeroBg() {
   })();
 }
 
+function _homeProgressHTML(ym) {
+  const now = new Date();
+  // PRs denna månad
+  const monthPRs = (state.prs || [])
+    .filter(p => p.date && p.date.startsWith(ym))
+    .sort((a, b) => b.date.localeCompare(a.date));
+  const prBlock = (() => {
+    if (!monthPRs.length) return `<div style="font-size:0.76rem;color:var(--muted);font-style:italic;padding:0.3rem 0;">Inga PRs satta den här månaden än.</div>`;
+    const show = monthPRs.slice(0, 5);
+    const rows = show.map(p => {
+      const d = new Date(p.date + 'T00:00:00');
+      const ds = d.toLocaleDateString('sv-SE', { day:'numeric', month:'short' });
+      const valStr = `${p.value} ${p.unit || 'kg'}${p.reps && p.reps > 1 ? ' × ' + p.reps : ''}`;
+      return `<div style="display:flex;align-items:center;justify-content:space-between;padding:0.3rem 0;border-bottom:1px solid rgba(255,255,255,0.05);">
+        <span style="font-size:0.8rem;color:var(--text);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${p.movement}</span>
+        <span style="font-family:'Barlow Condensed';font-weight:700;font-size:0.85rem;color:#fbbf24;margin:0 0.5rem;">${valStr}</span>
+        <span style="font-size:0.68rem;color:var(--muted);white-space:nowrap;">${ds}</span>
+      </div>`;
+    }).join('');
+    const more = monthPRs.length > 5 ? `<div style="font-size:0.7rem;color:var(--muted);margin-top:0.25rem;">+${monthPRs.length - 5} till</div>` : '';
+    return rows + more;
+  })();
+
+  // Veckotrend — 4 veckor
+  const allDates = [
+    ...(state.wods || []).map(w => w.date),
+    ...(state.strength || []).map(s => s.date),
+    ...(state.conditioning || []).map(c => c.date)
+  ].filter(Boolean);
+  const weekCounts = Array.from({length: 4}, (_, i) => {
+    const end = new Date(now); end.setDate(end.getDate() - i * 7);
+    const start = new Date(end); start.setDate(start.getDate() - 6);
+    const s = start.toISOString().split('T')[0];
+    const e = end.toISOString().split('T')[0];
+    const label = i === 0 ? 'Den här veckan' : i === 1 ? 'Förra veckan' : `${i} v sedan`;
+    return { label, count: allDates.filter(d => d >= s && d <= e).length, isNow: i === 0 };
+  }).reverse();
+  const weekMax = Math.max(...weekCounts.map(w => w.count), 1);
+  const trendArrow = (() => {
+    const cur = weekCounts[3].count, prev = weekCounts[2].count;
+    if (cur > prev) return '<span style="color:#22c55e;">↑</span>';
+    if (cur < prev) return '<span style="color:#ff3d1a;">↓</span>';
+    return '<span style="color:var(--muted);">—</span>';
+  })();
+  const weekBars = weekCounts.map(w => {
+    const h = weekMax > 0 ? Math.max((w.count / weekMax) * 44, w.count > 0 ? 6 : 0) : 0;
+    const bg = w.isNow ? 'linear-gradient(180deg,#ff3d1a,#e8001d)' : 'rgba(255,255,255,0.18)';
+    return `<div style="display:flex;flex-direction:column;align-items:center;gap:0.15rem;flex:1;">
+      <div style="font-family:'Bebas Neue';font-size:0.9rem;color:${w.isNow ? 'var(--text)' : 'var(--muted)'};">${w.count}</div>
+      <div style="width:100%;height:44px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.07);border-radius:5px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;padding:0 3px;">
+        <div style="width:60%;border-radius:3px 3px 0 0;height:${h}px;background:${bg};"></div>
+      </div>
+      <div style="font-size:0.56rem;color:var(--muted);font-family:'Barlow Condensed';text-align:center;line-height:1.2;">${w.label}</div>
+    </div>`;
+  }).join('');
+
+  return `
+    <div style="margin-top:1.25rem;background:var(--card);border:1px solid var(--border);border-radius:8px;overflow:hidden;">
+      <div style="padding:0.65rem 0.75rem 0.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
+        <span style="font-family:'Barlow Condensed';font-weight:700;font-size:0.7rem;letter-spacing:0.12em;text-transform:uppercase;color:#fbbf24;">🏆 PRs denna månad</span>
+        <button onclick="selectDashSection('prs')" style="font-size:0.65rem;font-family:'Barlow Condensed';letter-spacing:0.07em;text-transform:uppercase;padding:0.1rem 0.4rem;border:1px solid var(--border);border-radius:4px;background:transparent;color:var(--muted);cursor:pointer;">Alla PRs →</button>
+      </div>
+      <div style="padding:0.1rem 0.75rem 0.4rem;">${prBlock}</div>
+      <div style="padding:0.5rem 0.75rem 0.65rem;border-top:1px solid var(--border);">
+        <div style="display:flex;align-items:center;gap:0.4rem;margin-bottom:0.5rem;">
+          <span style="font-family:'Barlow Condensed';font-weight:700;font-size:0.7rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);">Träningstrend</span>
+          <span style="font-size:0.8rem;">${trendArrow}</span>
+        </div>
+        <div style="display:flex;gap:0.4rem;">${weekBars}</div>
+      </div>
+    </div>`;
+}
+
 function renderHomeLanding() {
   const el = document.getElementById('dash-home');
   if (!el) return;
@@ -4020,7 +4093,8 @@ function renderHomeLanding() {
       <button class="home-quick-btn" onclick="openStrengthModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="10" width="3" height="4" rx="1"/><rect x="19" y="10" width="3" height="4" rx="1"/><line x1="7" y1="12" x2="17" y2="12"/></svg><span>Strength</span></button>
       <button class="home-quick-btn" onclick="selectDashSection('schedule')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>Book class</span></button>
       <button class="home-quick-btn" onclick="selectDashSection('timer')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><polyline points="12 9 12 13 14.5 15.5"/><path d="M9 3h6"/></svg><span>Timer</span></button>
-    </div>`;
+    </div>
+    ${_homeProgressHTML(ym)}`;
 }
 
 function openTimerOverlay() {
