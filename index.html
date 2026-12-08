@@ -380,6 +380,7 @@
     border: 1px solid var(--border);
   }
   .tag.amrap { background: rgba(232,0,29,0.12); color: var(--red); border-color: rgba(232,0,29,0.3); }
+  .tag.amrapfortime { background: rgba(249,115,22,0.12); color: #f97316; border-color: rgba(249,115,22,0.3); }
   .tag.emom { background: rgba(59,130,246,0.12); color: #60a5fa; border-color: rgba(59,130,246,0.3); }
   .tag.fortime { background: rgba(245,158,11,0.12); color: #fbbf24; border-color: rgba(245,158,11,0.3); }
   .tag.fortimeblocks { background: rgba(245,158,11,0.12); color: #fbbf24; border-color: rgba(245,158,11,0.3); }
@@ -2695,6 +2696,7 @@ function json(obj) {
         <label>WOD Type</label>
         <select id="wodType" onchange="onWodTypeChange()">
           <option value="amrap">AMRAP</option>
+          <option value="amrapfortime">AMRAP + For Time</option>
           <option value="fortime">For Time</option>
           <option value="fortimeblocks">For Time — Blocks</option>
           <option value="emom">EMOM</option>
@@ -2835,6 +2837,13 @@ function json(obj) {
         <div style="font-family:'Barlow Condensed';font-weight:700;font-size:0.78rem;letter-spacing:0.12em;text-transform:uppercase;color:#a78bfa;margin-bottom:0.5rem;">Your Result</div>
         <div id="maxrepsResultRounds"></div>
       </div>
+    </div>
+
+    <!-- AMRAP + FOR TIME BUILDER -->
+    <div id="amrapfortimeBuilder" style="display:none;margin-bottom:1rem;">
+      <div style="font-family:'Barlow Condensed';font-weight:700;font-size:0.78rem;letter-spacing:0.12em;text-transform:uppercase;color:#f97316;margin-bottom:0.5rem;">🔁⏱ AMRAP + For Time</div>
+      <div id="amrapfortimeBlocksContainer"></div>
+      <button class="btn btn-ghost btn-sm" onclick="addAftBlock()" style="margin-top:0.25rem;width:100%;">+ ADD BLOCK</button>
     </div>
 
     <div class="form-row cols-2">
@@ -4596,7 +4605,7 @@ function renderWodList() {
 
 function wodCardHTML(w, showActions=false) {
   const type = w.type || 'fortime';
-  const _WOD_LABEL = { amrap:'AMRAP', fortime:'FOR TIME', fortimeblocks:'FT BLOCKS', emom:'EMOM', roundsfortime:'RDS/TIME', roundsladder:'LADDER', maxreps:'MAX REPS', other:'OTHER' };
+  const _WOD_LABEL = { amrap:'AMRAP', amrapfortime:'AMRAP+FT', fortime:'FOR TIME', fortimeblocks:'FT BLOCKS', emom:'EMOM', roundsfortime:'RDS/TIME', roundsladder:'LADDER', maxreps:'MAX REPS', other:'OTHER' };
   const typeLabel = _WOD_LABEL[type] || type.toUpperCase();
   const rx   = w.rx   || 'rx';
   const id   = w.id;
@@ -5294,8 +5303,8 @@ async function toggleAdminMemberLogs(name, safeId, ref) {
 function _fmtSessionLine(s, type) {
   const feelEmoji = ['','😫','😕','😐','😊','🔥'];
   if (type === 'wod') {
-    const typeLabels = { amrap:'AMRAP', fortime:'For Time', fortimeblocks:'For Time — Blocks', emom:'EMOM', roundsfortime:'Rounds for Time', roundsladder:'Rounds — Ladder', maxreps:'Max Reps', other:'Other' };
-    const typeColors = { amrap:'var(--red)', fortime:'#fbbf24', fortimeblocks:'#fbbf24', emom:'#60a5fa', roundsfortime:'#c084fc', roundsladder:'#fb923c', maxreps:'#a78bfa', other:'#94a3b8' };
+    const typeLabels = { amrap:'AMRAP', amrapfortime:'AMRAP + For Time', fortime:'For Time', fortimeblocks:'For Time — Blocks', emom:'EMOM', roundsfortime:'Rounds for Time', roundsladder:'Rounds — Ladder', maxreps:'Max Reps', other:'Other' };
+    const typeColors = { amrap:'var(--red)', amrapfortime:'#f97316', fortime:'#fbbf24', fortimeblocks:'#fbbf24', emom:'#60a5fa', roundsfortime:'#c084fc', roundsladder:'#fb923c', maxreps:'#a78bfa', other:'#94a3b8' };
     const tc = typeColors[s.type] || '#94a3b8';
     return `<div style="padding:0.3rem 0;font-size:0.8rem;">
       <div style="display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;">
@@ -5723,13 +5732,16 @@ function openWodModal() {
 }
 
 function resetWodBuilders() {
-  ['emomBuilder','amrapBuilder','fortimeBuilder','fortimeblocksBuilder','rftBuilder','rftLadderBuilder'].forEach(id => {
+  ['emomBuilder','amrapBuilder','amrapfortimeBuilder','fortimeBuilder','fortimeblocksBuilder','rftBuilder','rftLadderBuilder'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.style.display = 'none';
   });
   const ftbCont = document.getElementById('fortimeblocksContainer');
   if (ftbCont) ftbCont.innerHTML = '';
   _ftbBlockId = 0;
+  const aftCont = document.getElementById('amrapfortimeBlocksContainer');
+  if (aftCont) aftCont.innerHTML = '';
+  _aftBlockId = 0;
   ['emomRows','amrapRows','fortimeRows','rftRows','rftLadderRows','maxrepsRows'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.innerHTML = '';
@@ -5854,6 +5866,56 @@ function saveWod() {
         if (m.done < (m.target ?? Infinity)) break;
       }
       wod.score = amrapRounds + ' rds' + (parts.length ? ' + ' + parts.join(' + ') : '');
+    }
+  }
+
+  // Collect AMRAP + For Time blocks
+  if (wod.type === 'amrapfortime') {
+    const aftCont = document.getElementById('amrapfortimeBlocksContainer');
+    const aftBlocks = Array.from(aftCont?.children || []).map(blockEl => {
+      const bid = blockEl.id.replace('aftBlock-', '');
+      const amrapMinutes = parseInt(document.getElementById('aftAmrapMin-' + bid)?.value) || 12;
+      const ftRounds     = parseInt(document.getElementById('aftFtRounds-' + bid)?.value) || 3;
+      const movRows = document.getElementById('aftMovRows-' + bid);
+      const movements = Array.from(movRows?.children || []).map(row => {
+        const rid = row.id.replace('wrow-', '');
+        const movement = (document.getElementById('wmov-'  + rid)?.value || '').trim();
+        const repsEl   = document.getElementById('wreps-' + rid);
+        const amtEl    = document.getElementById('wamt-'  + rid);
+        const unit     = document.getElementById('wunit-' + rid)?.value || '';
+        const reps     = repsEl ? (repsEl.value.trim()) : (amtEl?.value.trim() || '');
+        const weight   = repsEl && amtEl ? (amtEl.value.trim()) : '';
+        return { movement, reps, weight, unit };
+      }).filter(m => m.movement);
+      const amrapRounds  = parseInt(document.getElementById('aftAmrapRounds-' + bid)?.value) || 0;
+      const amrapPartial = movements.map((_, i) => {
+        const v = document.getElementById('aftDone-' + bid + '-' + i)?.value;
+        return (v !== '' && v !== undefined) ? parseInt(v) : null;
+      });
+      const ftMin  = parseInt(document.getElementById('aftFtMin-'  + bid)?.value) || 0;
+      const ftSec  = parseInt(document.getElementById('aftFtSec-'  + bid)?.value) || 0;
+      const ftSeconds = (ftMin > 0 || ftSec > 0) ? ftMin * 60 + ftSec : null;
+      return { amrapMinutes, ftRounds, movements, amrapRounds, amrapPartial, ftSeconds };
+    });
+    wod.aftBlocks = aftBlocks;
+    if (!wod.score && aftBlocks.length) {
+      const blockScores = aftBlocks.map((b, i) => {
+        const prefix = aftBlocks.length > 1 ? `B${i+1}: ` : '';
+        const hasPartial = b.amrapPartial.some(r => r !== null && r > 0);
+        const partialStr = hasPartial ? ' + ' + b.amrapPartial.map(r => r ?? 0).join('/') : '';
+        const amrapScore = (b.amrapRounds > 0 || hasPartial) ? `${b.amrapRounds} rds${partialStr}` : '';
+        const ftScore = b.ftSeconds !== null
+          ? `${Math.floor(b.ftSeconds / 60)}:${String(b.ftSeconds % 60).padStart(2, '0')}`
+          : '';
+        if (!amrapScore && !ftScore) return '';
+        if (amrapScore && ftScore) return `${prefix}${amrapScore} | ${ftScore}`;
+        return prefix + (amrapScore || ftScore);
+      }).filter(Boolean);
+      wod.score = blockScores.join('  ·  ');
+    }
+    // Auto-register new movements
+    if (isAdmin()) {
+      aftBlocks.forEach(b => b.movements.forEach(m => { if (m.movement) _maybeRegisterNewMovement(m.movement, m.unit || ''); }));
     }
   }
 
@@ -6058,6 +6120,7 @@ function onWodTypeChange(fromProgram) {
   const type = document.getElementById('wodType')?.value;
   document.getElementById('emomBuilder').style.display = (type === 'emom') ? 'block' : 'none';
   document.getElementById('amrapBuilder').style.display = (type === 'amrap') ? 'block' : 'none';
+  document.getElementById('amrapfortimeBuilder').style.display = (type === 'amrapfortime') ? 'block' : 'none';
   document.getElementById('fortimeBuilder').style.display = (type === 'fortime') ? 'block' : 'none';
   document.getElementById('fortimeblocksBuilder').style.display = (type === 'fortimeblocks') ? 'block' : 'none';
   document.getElementById('rftBuilder').style.display = (type === 'roundsfortime') ? 'block' : 'none';
@@ -6075,6 +6138,9 @@ function onWodTypeChange(fromProgram) {
     addAmrapRow(); addAmrapRow(); addAmrapRow();
   }
   if (type === 'amrap') setTimeout(buildAmrapResultPanel, 80);
+  if (type === 'amrapfortime' && !document.getElementById('amrapfortimeBlocksContainer').children.length) {
+    addAftBlock();
+  }
   if (type === 'maxreps' && fromProgram) {
     parseMaxrepsFromDesc();
   } else if (type === 'maxreps' && !document.getElementById('maxrepsRows').children.length) {
@@ -6481,6 +6547,90 @@ function buildAmrapResultPanel() {
 }
 function addFortimeRow(reps, unit, movement) { addWRow('fortimeRows', {reps, unit, movement}); }
 function addRftRow(reps, unit, movement)     { addWRow('rftRows',     {reps, unit, movement}); }
+
+// ===== AMRAP + FOR TIME BUILDER =====
+let _aftBlockId = 0;
+
+function addAftBlock() {
+  _aftBlockId++;
+  const bid = _aftBlockId;
+  const container = document.getElementById('amrapfortimeBlocksContainer');
+  if (!container) return;
+  const isFirst = container.children.length === 0;
+  const div = document.createElement('div');
+  div.id = 'aftBlock-' + bid;
+  div.style.cssText = 'border:1px solid var(--border);border-radius:6px;padding:0.7rem;margin-bottom:0.75rem;';
+  div.innerHTML = `
+    <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.6rem;flex-wrap:wrap;">
+      <span style="font-family:'Barlow Condensed';font-weight:700;font-size:0.76rem;letter-spacing:0.1em;text-transform:uppercase;color:#f97316;">Block ${bid}</span>
+      <div style="display:flex;align-items:center;gap:0.4rem;margin-left:auto;flex-wrap:wrap;">
+        <label style="font-size:0.75rem;color:var(--muted);margin:0;">AMRAP</label>
+        <input type="number" id="aftAmrapMin-${bid}" min="1" max="60" value="12" style="width:52px;padding:0.3rem 0.4rem;font-size:0.85rem;" placeholder="12">
+        <label style="font-size:0.75rem;color:var(--muted);margin:0;">min</label>
+      </div>
+      ${!isFirst ? `<button onmousedown="event.preventDefault()" onclick="document.getElementById('aftBlock-${bid}').remove()" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:0.95rem;padding:0.1rem 0.3rem;line-height:1;">✕</button>` : ''}
+    </div>
+    <div id="aftMovRows-${bid}"></div>
+    <button class="btn btn-ghost btn-sm" onclick="addAftMovRow(${bid})" style="margin-top:0.3rem;width:100%;font-size:0.74rem;">+ ADD MOVEMENT</button>
+    <div style="border-top:1px dashed var(--border);margin:0.65rem 0 0.5rem;"></div>
+    <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.5rem;flex-wrap:wrap;">
+      <span style="font-family:'Barlow Condensed';font-weight:700;font-size:0.76rem;letter-spacing:0.1em;text-transform:uppercase;color:#fbbf24;">⏱ Then: For Time</span>
+      <div style="display:flex;align-items:center;gap:0.4rem;margin-left:auto;">
+        <input type="number" id="aftFtRounds-${bid}" min="1" max="99" value="3" style="width:52px;padding:0.3rem 0.4rem;font-size:0.85rem;" placeholder="3">
+        <label style="font-size:0.75rem;color:var(--muted);margin:0;">rounds</label>
+      </div>
+    </div>
+    <div style="border-top:1px solid var(--border);padding-top:0.6rem;margin-top:0.1rem;">
+      <div style="font-family:'Barlow Condensed';font-weight:700;font-size:0.76rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);margin-bottom:0.5rem;">Din result</div>
+      <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.45rem;flex-wrap:wrap;">
+        <span style="font-size:0.78rem;color:#f97316;font-family:'Barlow Condensed';letter-spacing:0.06em;text-transform:uppercase;">AMRAP</span>
+        <input type="number" id="aftAmrapRounds-${bid}" min="0" max="999" placeholder="0" style="width:60px;padding:0.3rem 0.4rem;font-size:1rem;text-align:center;" oninput="buildAftPartialPanel(${bid})">
+        <span style="font-size:0.82rem;color:var(--muted);">rds</span>
+      </div>
+      <div style="font-size:0.72rem;color:var(--muted);margin-bottom:0.4rem;letter-spacing:0.04em;text-transform:uppercase;">Partial round — reps gjorda:</div>
+      <div id="aftPartial-${bid}" style="margin-bottom:0.55rem;"></div>
+      <div style="display:flex;align-items:center;gap:0.5rem;margin-top:0.5rem;flex-wrap:wrap;">
+        <span style="font-size:0.78rem;color:#fbbf24;font-family:'Barlow Condensed';letter-spacing:0.06em;text-transform:uppercase;">For Time</span>
+        <input type="number" id="aftFtMin-${bid}" min="0" max="99" placeholder="mm" style="width:52px;padding:0.3rem 0.4rem;font-size:1rem;text-align:center;">
+        <span style="color:var(--muted);">:</span>
+        <input type="number" id="aftFtSec-${bid}" min="0" max="59" placeholder="ss" style="width:52px;padding:0.3rem 0.4rem;font-size:1rem;text-align:center;">
+      </div>
+    </div>`;
+  container.appendChild(div);
+  addWRow('aftMovRows-' + bid, {}); addWRow('aftMovRows-' + bid, {}); addWRow('aftMovRows-' + bid, {});
+  setTimeout(() => buildAftPartialPanel(bid), 80);
+}
+
+function addAftMovRow(bid) {
+  addWRow('aftMovRows-' + bid, {});
+  setTimeout(() => buildAftPartialPanel(bid), 50);
+}
+
+function buildAftPartialPanel(bid) {
+  const movEl = document.getElementById('aftPartial-' + bid);
+  if (!movEl) return;
+  const rows = document.getElementById('aftMovRows-' + bid);
+  if (!rows) return;
+  const movements = Array.from(rows.children).map(row => {
+    const rid = row.id.replace('wrow-', '');
+    const mov = (document.getElementById('wmov-' + rid)?.value || '').trim();
+    const wrepsEl = document.getElementById('wreps-' + rid);
+    const wamtEl  = document.getElementById('wamt-'  + rid);
+    const reps = (wrepsEl?.value || wamtEl?.value || '').trim();
+    return { movement: mov, reps };
+  }).filter(m => m.movement);
+  if (!movements.length) {
+    movEl.innerHTML = '<div style="font-size:0.78rem;color:var(--muted);font-style:italic;">Lägg till rörelser ovan.</div>';
+    return;
+  }
+  movEl.innerHTML = movements.map((m, i) => `
+    <div style="display:grid;grid-template-columns:60px auto 1fr;align-items:center;gap:0.4rem 0.5rem;margin-bottom:0.35rem;">
+      <input type="number" id="aftDone-${bid}-${i}" min="0" max="${m.reps||9999}" placeholder="${m.reps||'0'}" step="1"
+        style="padding:0.26rem 0.4rem;font-size:0.88rem;text-align:center;">
+      ${m.reps ? `<span style="font-size:0.73rem;color:var(--muted);white-space:nowrap;">(av ${m.reps})</span>` : '<span></span>'}
+      <span style="font-size:0.85rem;color:var(--text);">${m.movement}</span>
+    </div>`).join('');
+}
 
 // ===== MAX REPS BUILDER =====
 let _mxRowId = 0;
