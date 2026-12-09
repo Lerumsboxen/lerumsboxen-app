@@ -787,9 +787,40 @@ function setup() {
   ss.setActiveSheet(sh);
 }
 
+/** Kör denna om fliken Översikt visar #ERROR!. Bygger bara om Översikt – fliken Leads rörs inte. */
+function lagaOversikt() {
+  buildOverview_(SpreadsheetApp.getActiveSpreadsheet());
+}
+
+/**
+ * Sheets med svenska inställningar vill ha semikolon mellan argument, engelska vill ha komma.
+ * Testar vad arket accepterar och returnerar rätt tecken.
+ */
+function argSep_(sheet) {
+  var cell = sheet.getRange(1, 26);
+  cell.setFormula('=SUM(1,2)');
+  SpreadsheetApp.flush();
+  var ok = cell.getValue() === 3;
+  cell.clear();
+  return ok ? ',' : ';';
+}
+
+/** Byter argument-komman mot sep. Komman inuti "citattecken" (t.ex. QUERY-texten) lämnas orörda. */
+function fx_(f, sep) {
+  if (sep === ',') return f;
+  var out = '', inStr = false;
+  for (var i = 0; i < f.length; i++) {
+    var c = f.charAt(i);
+    if (c === '"') inStr = !inStr;
+    out += (!inStr && c === ',') ? sep : c;
+  }
+  return out;
+}
+
 function buildOverview_(ss) {
   var ov = ss.getSheetByName(SHEET_OVERVIEW) || ss.insertSheet(SHEET_OVERVIEW);
   ov.clear();
+  var sep = argSep_(ov);
   var L = "'" + SHEET_LEADS + "'!";
   var S = L + columnLetter_(col_('Status')) + ':' + columnLetter_(col_('Status'));
   var D = L + columnLetter_(col_('Inkommen')) + ':' + columnLetter_(col_('Inkommen'));
@@ -805,19 +836,23 @@ function buildOverview_(ss) {
   rows.push(['Leads senaste 30 dagar', '=COUNTIF(' + D + ',">="&TODAY()-30)']);
   rows.push(['Leads denna månad', '=COUNTIFS(' + D + ',">="&EOMONTH(TODAY(),-1)+1,' + D + ',"<="&EOMONTH(TODAY(),0)+1)']);
   rows.push(['Väntar på första kontakt', '=COUNTIF(' + S + ',"Ny")']);
-  ov.getRange(1, 1, rows.length, 2).setValues(rows);
+  rows.forEach(function (r, i) {
+    ov.getRange(i + 1, 1).setValue(r[0]);
+    if (String(r[1]).charAt(0) === '=') ov.getRange(i + 1, 2).setFormula(fx_(r[1], sep));
+    else ov.getRange(i + 1, 2).setValue(r[1]);
+  });
 
   var r0 = rows.length + 2;
   ov.getRange(r0, 1).setValue('Per intresse');
-  ov.getRange(r0 + 1, 1).setFormula('=IFERROR(QUERY(' + L + 'A:' + columnLetter_(COLS.length) + ',"select ' + columnLetter_(col_('Intresse')) +
+  ov.getRange(r0 + 1, 1).setFormula(fx_('=IFERROR(QUERY(' + L + 'A:' + columnLetter_(COLS.length) + ',"select ' + columnLetter_(col_('Intresse')) +
     ', count(' + columnLetter_(col_('ID')) + ') where ' + columnLetter_(col_('ID')) +
     ' is not null group by ' + columnLetter_(col_('Intresse')) + ' order by count(' + columnLetter_(col_('ID')) +
-    ') desc label count(' + columnLetter_(col_('ID')) + ') \'Antal\'",1),"")');
+    ') desc label count(' + columnLetter_(col_('ID')) + ') \'Antal\'",1),"")', sep));
   ov.getRange(r0, 4).setValue('Per källa');
-  ov.getRange(r0 + 1, 4).setFormula('=IFERROR(QUERY(' + L + 'A:' + columnLetter_(COLS.length) + ',"select ' + columnLetter_(col_('Källa')) +
+  ov.getRange(r0 + 1, 4).setFormula(fx_('=IFERROR(QUERY(' + L + 'A:' + columnLetter_(COLS.length) + ',"select ' + columnLetter_(col_('Källa')) +
     ', count(' + columnLetter_(col_('ID')) + ') where ' + columnLetter_(col_('ID')) +
     ' is not null group by ' + columnLetter_(col_('Källa')) + ' order by count(' + columnLetter_(col_('ID')) +
-    ') desc label count(' + columnLetter_(col_('ID')) + ') \'Antal\'",1),"")');
+    ') desc label count(' + columnLetter_(col_('ID')) + ') \'Antal\'",1),"")', sep));
 
   ov.getRange('A1').setFontSize(14).setFontWeight('bold');
   ov.getRange('A3:B3').setFontWeight('bold');
