@@ -797,12 +797,9 @@ function lagaOversikt() {
  * Testar vad arket accepterar och returnerar rätt tecken.
  */
 function argSep_(sheet) {
-  var cell = sheet.getRange(1, 26);
-  cell.setFormula('=SUM(1,2)');
-  SpreadsheetApp.flush();
-  var ok = cell.getValue() === 3;
-  cell.clear();
-  return ok ? ',' : ';';
+  // Språk med decimalkomma (sv, de, fr …) kräver semikolon. Engelska, asiatiska m.fl. använder komma.
+  var loc = String(sheet.getParent().getSpreadsheetLocale() || 'en_US');
+  return /^(en|ja|zh|ko|th|he|hi|ms|fil|tl)(_|$)/.test(loc) ? ',' : ';';
 }
 
 /** Byter argument-komman mot sep. Komman inuti "citattecken" (t.ex. QUERY-texten) lämnas orörda. */
