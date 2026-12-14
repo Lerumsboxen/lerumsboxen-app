@@ -10622,6 +10622,7 @@ async function saveProfile() {
   closeProfileModal();
   showToast('Welcome, ' + name + '! 👊');
   registerMember();
+  fetchMembers(); // sync preview/admin/mobility flags immediately on login
   setTimeout(() => cloudPull(true), 500);
   // Auto-sync program for non-admins on first account creation
   if (!isAdmin()) {
@@ -13410,10 +13411,15 @@ async function fetchMembers() {
       if (profile && profile.name) {
         const me = data.members.find(m => m.name === profile.name);
         if (me) {
+          const flagsChanged = profile.preview !== !!me.preview || profile.admin !== !!me.admin || profile.mobility !== !!me.mobility;
           profile.preview  = !!me.preview;
           profile.admin    = !!me.admin;
           profile.mobility = !!me.mobility;
           localStorage.setItem('lerums_profile', JSON.stringify(profile));
+          // Re-render current section so nav buttons reflect correct access level
+          if (flagsChanged && typeof currentDashSection !== 'undefined' && currentDashSection) {
+            setTimeout(() => selectDashSection(currentDashSection), 50);
+          }
         }
       }
       // Auto-grant rehab access if member has it in Members sheet
