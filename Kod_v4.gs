@@ -279,6 +279,12 @@ function doPost(e) {
         lastName  || fullName.split(" ").slice(1).join(" ") || "",
         avatar, new Date().toISOString(), new Date().toISOString(), "", "", "", "", "", email, "", photoUrl
       ]);
+      // Sortera om Members-fliken på förnamn (kolumn A) efter ny registrering
+      var lastRow = sheet.getLastRow();
+      if (lastRow > 2) {
+        sheet.getRange(2, 1, lastRow - 1, sheet.getLastColumn())
+          .sort({column: 1, ascending: true});
+      }
     }
     return json({status: "ok"});
   }
