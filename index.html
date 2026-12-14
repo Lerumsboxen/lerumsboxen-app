@@ -10775,6 +10775,7 @@ function hasRehabAccess() {
 
 function hasMobilityAccess() {
   if (isAdmin()) return true;
+  if (profile.mobility) return true;
   try {
     const names = JSON.parse(localStorage.getItem('lerums_mobility_members') || '[]');
     return names.includes(profile.name);
@@ -11037,7 +11038,10 @@ async function lbwtLinkToMember(memberName) {
         lastName:  m ? (m.lastName  || parts.slice(-1)[0]) : parts.slice(-1)[0],
         name:      memberName,
         avatar:    m?.avatar || profile.avatar || '💪',
-        email:     window._pendingGoogleEmail
+        email:     window._pendingGoogleEmail,
+        preview:   m?.preview  || false,
+        admin:     m?.admin    || false,
+        mobility:  m?.mobility || false
       });
       closeProfileModal();
       showToast('Linked! Welcome, ' + profile.firstName + '! 👊');
