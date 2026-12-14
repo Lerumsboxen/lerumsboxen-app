@@ -10746,6 +10746,7 @@ function isAdmin() {
 // Returns true if the current user can see future programming (admin or col G = "preview")
 function isPreview() {
   if (isAdmin()) return true;
+  if (profile.preview) return true;
   try {
     const previewNames = JSON.parse(localStorage.getItem('lerums_preview_members') || '[]');
     return previewNames.includes(profile.name);
@@ -10996,6 +10997,8 @@ function _lbwtApplyMember(m) {
   profile.avatar    = m.avatar    || profile.avatar || '💪';
   profile.email     = m.email     || window._pendingGoogleEmail || '';
   if (m.photoUrl) { profile.photoUrl = m.photoUrl; profile.photo = null; }
+  if (m.preview !== undefined) profile.preview = !!m.preview;
+  if (m.admin   !== undefined) profile.admin   = !!m.admin;
   localStorage.setItem('lerums_profile', JSON.stringify(profile));
   updateHeaderProfile();
 }
