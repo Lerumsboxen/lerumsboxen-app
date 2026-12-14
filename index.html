@@ -13406,6 +13406,16 @@ async function fetchMembers() {
       // Cache mobility access flags (col N = "mobility")
       const mobilityNames = data.members.filter(m => m.mobility).map(m => m.name);
       localStorage.setItem('lerums_mobility_members', JSON.stringify(mobilityNames));
+      // Sync profile flags (preview/admin/mobility) for all login flows including password-based
+      if (profile && profile.name) {
+        const me = data.members.find(m => m.name === profile.name);
+        if (me) {
+          profile.preview  = !!me.preview;
+          profile.admin    = !!me.admin;
+          profile.mobility = !!me.mobility;
+          localStorage.setItem('lerums_profile', JSON.stringify(profile));
+        }
+      }
       // Auto-grant rehab access if member has it in Members sheet
       if (profile && profile.name && rehabNames.includes(profile.name)) {
         window._rehabAccess = 'granted';
@@ -13856,6 +13866,17 @@ if (!profile.name) {
   setTimeout(() => registerMember(), 3000);
   setTimeout(() => fetchMembers(), 4000);
   setTimeout(() => checkNewChallenges(), 5000);
+  // Remind members who haven't linked their email (once per week)
+  if (!profile.email) {
+    const _lastEmailNudge = localStorage.getItem('lerums_email_nudge');
+    const _nudgeAge = _lastEmailNudge ? Date.now() - parseInt(_lastEmailNudge) : Infinity;
+    if (_nudgeAge > 7 * 24 * 60 * 60 * 1000) {
+      setTimeout(() => {
+        showToast('📧 Länka din e-post via profilen för att logga in smidigt nästa gång.', 6000);
+        localStorage.setItem('lerums_email_nudge', Date.now().toString());
+      }, 2000);
+    }
+  }
 }
 
 // ===== WAKE LOCK + LANDSCAPE FULLSCREEN =====
