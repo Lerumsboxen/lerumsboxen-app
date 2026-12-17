@@ -1,0 +1,31 @@
+name: Deploy Apps Script
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '**.gs'
+      - 'appsscript.json'
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install clasp
+        run: npm install -g @google/clasp
+
+      - name: Authenticate clasp
+        env:
+          CLASPRC: ${{ secrets.CLASPRC_JSON }}
+        run: node -e "require('fs').writeFileSync(require('os').homedir()+'/.clasprc.json', process.env.CLASPRC)"
+
+      - name: Push to Apps Script
+        run: clasp push --force
